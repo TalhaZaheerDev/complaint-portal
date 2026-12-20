@@ -1,0 +1,39 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import 'dotenv/config';
+import { query } from './config/db.js';
+import authRoutes from './routes/auth.js';
+import metaRoutes from './routes/meta.js';
+import complaintRoutes from './routes/complaints.js';
+import dashboardRoutes from './routes/dashboard.js';
+
+const app = express();
+
+app.use(helmet());
+app.use(cors({ origin: process.env.CLIENT_ORIGIN }));
+app.use(express.json());
+app.use(morgan('dev'));
+app.use('/api/auth', authRoutes);
+app.use('/api/meta', metaRoutes);
+app.use('/api/complaints', complaintRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+
+app.get('/api/health', async (_req, res, next) => {
+  try {
+    const { rows } = await query('SELECT * FROM v_complaint_stats');
+    res.json({ status: 'ok', stats: rows[0] });
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.use((_req, res) => res.status(404).json({ message: 'Route not found' }));
+app.use((err, _req, res, _next) => {
+  console.error(err);
+  res.status(500).json({ message: 'Internal server error' });
+});
+
+const port = process.env.PORT || 5000;
+app.listen(port, () => console.log(`API running on http://localhost:${port}`));
