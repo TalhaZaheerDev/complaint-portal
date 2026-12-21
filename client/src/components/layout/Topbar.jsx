@@ -36,7 +36,9 @@ export default function Topbar({ onMenuClick }) {
   const [anchorEl, setAnchorEl] = useState(null);
 
   const menuOpen = Boolean(anchorEl);
-  const pageTitle = PAGE_TITLES[location.pathname] || 'Portal';
+  const pageTitle =
+    PAGE_TITLES[location.pathname] ||
+    (/^\/complaints\/\d+$/.test(location.pathname) ? 'Complaint Details' : 'Portal');
 
   const handleLogout = () => {
     setAnchorEl(null);

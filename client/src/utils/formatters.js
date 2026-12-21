@@ -19,6 +19,13 @@ export function formatRelativeTime(value) {
   return dayjs(value).fromNow();
 }
 
+export function formatDueLabel(dueAt, isOverdue, status) {
+  if (!dueAt) return '—';
+  if (status === 'resolved') return 'Completed';
+  const rel = dayjs(dueAt).fromNow(true);
+  return isOverdue ? `overdue by ${rel}` : `due in ${rel}`;
+}
+
 export function formatStatus(status) {
   return STATUS_LABELS[status] || status || 'Unknown';
 }

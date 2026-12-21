@@ -12,6 +12,7 @@ import DashboardPage from '../pages/admin/DashboardPage';
 import AllComplaintsPage from '../pages/admin/AllComplaintsPage';
 import ForbiddenPage from '../pages/shared/ForbiddenPage';
 import NotFoundPage from '../pages/shared/NotFoundPage';
+import ComplaintDetailPage from '../pages/shared/ComplaintDetailPage';
 
 function HomeRedirect() {
   const { user, isAuthenticated, loading } = useAuth();
@@ -76,6 +77,9 @@ export default function AppRoutes() {
               </ProtectedRoute>
             }
           />
+
+          {/* Shared detail route (API scopes access by role/ownership) */}
+          <Route path="/complaints/:id" element={<ComplaintDetailPage />} />
 
           <Route path="/403" element={<ForbiddenPage />} />
           <Route path="*" element={<NotFoundPage />} />
