@@ -79,3 +79,14 @@ Bundling the font via npm guarantees consistent typography with zero external CD
 
 **Q8. Why does `client/.env.example` exist separately from `.env`?**  
 `.env` files can hold environment-specific or sensitive values and are listed in `.gitignore` so they aren't pushed to GitHub. `.env.example` is committed to show other developers which environment variables the app expects (`VITE_API_URL`).
+
+---
+
+## 3. Auth UI Design Decisions
+
+- **Shared, modular components (`pages/auth/components/`)**: `AuthLayout`, `BrandPanel`, `PasswordField`, and `DemoAccounts` are extracted so `LoginPage` and `RegisterPage` stay short, consistent, and easy to maintain.
+- **Calm B2B SaaS layout**: A `45% / 55%` desktop split pairs a restrained deep-navy brand panel (subtle grid texture, no decorative blobs or loud gradients) with a neutral, vertically centred form column. On mobile/tablet, the brand panel collapses into a slim top bar so the form is immediately visible.
+- **Practical form usability**: Labels sit above inputs for faster scanning, every input uses a consistent `44px` height and `8px` radius with a clear focus ring, `PasswordField` adds an accessible show/hide toggle and live Caps Lock detection, and API errors render both inline (clearing as the user types) and via snackbar.
+- **Motion & accessibility**: Only subtle `150–190ms` transitions and a gentle form fade-in are used, both disabled automatically under `prefers-reduced-motion`. All controls support keyboard navigation and AA contrast in light and dark modes.
+- **Honest scope**: No non-existent features (no "Forgot password", "Remember me", or social login buttons) are shown; instead, a compact **Demo accounts** row (`Resident`, `Staff`, `Admin`) makes viva testing effortless without auto-submitting.
+

@@ -1,27 +1,28 @@
 import { useState } from 'react';
 import {
+  Alert,
   Box,
   Button,
-  Card,
-  CardContent,
   CircularProgress,
-  IconButton,
-  InputAdornment,
+  Grid,
   Link,
   Stack,
   TextField,
   Typography,
+  alpha,
+  useTheme,
 } from '@mui/material';
-import HomeWorkRoundedIcon from '@mui/icons-material/HomeWorkRounded';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
+import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useNotify } from '../../context/NotificationContext';
 import { getErrorMessage } from '../../api/axios';
 import { ROLE_HOME_ROUTES } from '../../utils/constants';
+import AuthLayout, { authLabelSx, getAuthInputSx } from './components/AuthLayout';
+import PasswordField from './components/PasswordField';
 
 export default function RegisterPage() {
+  const theme = useTheme();
   const navigate = useNavigate();
   const { register } = useAuth();
   const notify = useNotify();
@@ -34,14 +35,15 @@ export default function RegisterPage() {
     confirmPassword: '',
   });
   const [errors, setErrors] = useState({});
-  const [showPassword, setShowPassword] = useState(false);
+  const [apiError, setApiError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const passwordLongEnough = form.password.length >= 8;
 
   const handleChange = (field) => (e) => {
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
-    if (errors[field]) {
-      setErrors((prev) => ({ ...prev, [field]: '' }));
-    }
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: '' }));
+    if (apiError) setApiError('');
   };
 
   const validate = () => {
@@ -68,6 +70,7 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setApiError('');
     if (!validate()) return;
 
     setSubmitting(true);
@@ -78,159 +81,203 @@ export default function RegisterPage() {
         phone: form.phone.trim(),
         password: form.password,
       });
-      notify.success('Account created! Welcome to MaintainHub.');
+      notify.success('Account created! Welcome to Residential Portal.');
       navigate(ROLE_HOME_ROUTES[user.role] || '/my-complaints', { replace: true });
     } catch (err) {
-      notify.error(getErrorMessage(err, 'Could not create your account.'));
+      const message = getErrorMessage(err, 'Could not create your account.');
+      setApiError(message);
+      notify.error(message);
     } finally {
       setSubmitting(false);
     }
   };
 
+  const inputSx = getAuthInputSx(theme);
+
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        p: { xs: 2.5, sm: 4 },
-        backgroundColor: 'background.default',
-      }}
-    >
-      <Card sx={{ width: '100%', maxWidth: 480 }}>
-        <CardContent sx={{ p: { xs: 3, sm: 4 } }}>
-          <Stack direction="row" spacing={1.25} alignItems="center" sx={{ mb: 2.5 }}>
-            <Box
-              sx={{
-                width: 38,
-                height: 38,
-                borderRadius: 2,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                bgcolor: 'primary.main',
-                color: 'primary.contrastText',
-              }}
-            >
-              <HomeWorkRoundedIcon fontSize="small" />
-            </Box>
-            <Typography variant="h6" fontWeight={700}>
-              MaintainHub
+    <AuthLayout maxWidth={460}>
+      <Box sx={{ mb: 3.5 }}>
+        <Typography
+          component="h1"
+          sx={{
+            fontSize: '1.6rem',
+            fontWeight: 600,
+            letterSpacing: '-0.02em',
+            color: 'text.primary',
+            mb: 0.75,
+          }}
+        >
+          Create account
+        </Typography>
+        <Typography variant="body2" color="text.secondary">
+          Register as a resident to submit and track maintenance requests.
+        </Typography>
+      </Box>
+
+      <Box component="form" onSubmit={handleSubmit} noValidate>
+        <Stack spacing={2.25}>
+          <Box>
+            <Typography component="label" htmlFor="register-name" sx={authLabelSx}>
+              Full name
             </Typography>
-          </Stack>
+            <TextField
+              id="register-name"
+              name="full_name"
+              autoComplete="name"
+              autoFocus
+              fullWidth
+              required
+              placeholder="Your full name"
+              value={form.full_name}
+              onChange={handleChange('full_name')}
+              error={Boolean(errors.full_name)}
+              helperText={errors.full_name}
+              disabled={submitting}
+              sx={inputSx}
+            />
+          </Box>
 
-          <Typography variant="h5" component="h1" gutterBottom>
-            Create resident account
-          </Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-            Register to submit and track maintenance complaints for your residence.
-          </Typography>
-
-          <Box component="form" onSubmit={handleSubmit} noValidate>
-            <Stack spacing={2}>
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <Typography component="label" htmlFor="register-email" sx={authLabelSx}>
+                Email address
+              </Typography>
               <TextField
-                label="Full name"
-                name="full_name"
-                autoComplete="name"
-                fullWidth
-                required
-                value={form.full_name}
-                onChange={handleChange('full_name')}
-                error={Boolean(errors.full_name)}
-                helperText={errors.full_name}
-              />
-
-              <TextField
-                label="Email address"
-                type="email"
+                id="register-email"
                 name="email"
+                type="email"
                 autoComplete="email"
                 fullWidth
                 required
+                placeholder="you@example.com"
                 value={form.email}
                 onChange={handleChange('email')}
                 error={Boolean(errors.email)}
                 helperText={errors.email}
+                disabled={submitting}
+                sx={inputSx}
               />
-
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <Typography component="label" htmlFor="register-phone" sx={authLabelSx}>
+                Phone (optional)
+              </Typography>
               <TextField
-                label="Phone number"
+                id="register-phone"
                 name="phone"
                 autoComplete="tel"
-                placeholder="Optional"
                 fullWidth
+                placeholder="03XX-XXXXXXX"
                 value={form.phone}
                 onChange={handleChange('phone')}
+                disabled={submitting}
+                sx={inputSx}
               />
+            </Grid>
+          </Grid>
 
-              <TextField
+          <Grid container spacing={2}>
+            <Grid item xs={12} sm={6}>
+              <PasswordField
+                id="register-password"
                 label="Password"
-                type={showPassword ? 'text' : 'password'}
                 name="password"
                 autoComplete="new-password"
-                fullWidth
-                required
+                placeholder="8+ characters"
                 value={form.password}
                 onChange={handleChange('password')}
-                error={Boolean(errors.password)}
-                helperText={errors.password || 'Minimum 8 characters'}
-                InputProps={{
-                  endAdornment: (
-                    <InputAdornment position="end">
-                      <IconButton
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        edge="end"
-                      >
-                        {showPassword ? (
-                          <VisibilityOffOutlinedIcon />
-                        ) : (
-                          <VisibilityOutlinedIcon />
-                        )}
-                      </IconButton>
-                    </InputAdornment>
-                  ),
-                }}
+                error={errors.password}
+                disabled={submitting}
               />
-
-              <TextField
+            </Grid>
+            <Grid item xs={12} sm={6}>
+              <PasswordField
+                id="register-confirm"
                 label="Confirm password"
-                type={showPassword ? 'text' : 'password'}
                 name="confirmPassword"
                 autoComplete="new-password"
-                fullWidth
-                required
+                placeholder="Repeat password"
                 value={form.confirmPassword}
                 onChange={handleChange('confirmPassword')}
-                error={Boolean(errors.confirmPassword)}
-                helperText={errors.confirmPassword}
-              />
-
-              <Button
-                type="submit"
-                variant="contained"
-                size="large"
-                fullWidth
+                error={errors.confirmPassword}
                 disabled={submitting}
-                startIcon={
-                  submitting ? <CircularProgress size={18} color="inherit" /> : null
-                }
-                sx={{ mt: 1 }}
-              >
-                {submitting ? 'Creating account...' : 'Create account'}
-              </Button>
-            </Stack>
-          </Box>
+              />
+            </Grid>
+          </Grid>
 
-          <Typography variant="body2" color="text.secondary" align="center" sx={{ mt: 3 }}>
-            Already have an account?{' '}
-            <Link component={RouterLink} to="/login" fontWeight={600} underline="hover">
-              Sign in
-            </Link>
-          </Typography>
-        </CardContent>
-      </Card>
-    </Box>
+          <Stack direction="row" spacing={0.75} alignItems="center" sx={{ mt: -0.75 }}>
+            <CheckCircleOutlineRoundedIcon
+              sx={{
+                fontSize: 15,
+                color: passwordLongEnough ? 'success.main' : 'text.disabled',
+                transition: 'color 150ms ease',
+              }}
+            />
+            <Typography
+              variant="caption"
+              sx={{
+                color: passwordLongEnough ? 'success.main' : 'text.secondary',
+                fontWeight: passwordLongEnough ? 500 : 400,
+                transition: 'color 150ms ease',
+              }}
+            >
+              At least 8 characters
+            </Typography>
+          </Stack>
+
+          {apiError && (
+            <Alert
+              severity="error"
+              sx={{
+                borderRadius: '8px',
+                backgroundColor: alpha(theme.palette.error.main, 0.08),
+                color: theme.palette.mode === 'dark' ? '#fca5a5' : '#991b1b',
+                border: `1px solid ${alpha(theme.palette.error.main, 0.25)}`,
+                '& .MuiAlert-icon': { color: 'error.main' },
+              }}
+            >
+              {apiError}
+            </Alert>
+          )}
+
+          <Button
+            type="submit"
+            variant="contained"
+            fullWidth
+            disabled={submitting}
+            disableElevation
+            startIcon={
+              submitting ? <CircularProgress size={16} color="inherit" /> : null
+            }
+            sx={{
+              height: 44,
+              borderRadius: '8px',
+              fontSize: '0.9375rem',
+              fontWeight: 600,
+              boxShadow: 'none',
+              transition: 'background-color 160ms ease',
+              '&:hover': { boxShadow: 'none' },
+              '@media (prefers-reduced-motion: reduce)': {
+                transition: 'none',
+              },
+            }}
+          >
+            {submitting ? 'Creating account...' : 'Create account'}
+          </Button>
+        </Stack>
+      </Box>
+
+      <Typography variant="body2" color="text.secondary" align="center" sx={{ mt: 3 }}>
+        Already have an account?{' '}
+        <Link
+          component={RouterLink}
+          to="/login"
+          underline="hover"
+          sx={{ fontWeight: 500, color: 'primary.main' }}
+        >
+          Sign in
+        </Link>
+      </Typography>
+    </AuthLayout>
   );
 }

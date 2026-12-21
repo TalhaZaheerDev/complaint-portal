@@ -1,6 +1,7 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { ROLES, ROLE_HOME_ROUTES } from '../utils/constants';
+import { PAGE_TITLES, ROLES, ROLE_HOME_ROUTES } from '../utils/constants';
 import ProtectedRoute from './ProtectedRoute';
 import AppShell from '../components/layout/AppShell';
 import LoginPage from '../pages/auth/LoginPage';
@@ -21,7 +22,22 @@ function HomeRedirect() {
   return <Navigate to={ROLE_HOME_ROUTES[user?.role] || '/login'} replace />;
 }
 
+function getDocumentTitle(pathname) {
+  if (PAGE_TITLES[pathname]) return `${PAGE_TITLES[pathname]} · MaintainHub`;
+  if (pathname === '/login') return 'Sign in · MaintainHub';
+  if (pathname === '/register') return 'Create Account · MaintainHub';
+  if (pathname === '/403') return 'Access Denied · MaintainHub';
+  if (/^\/complaints\/\d+$/.test(pathname)) return 'Complaint Details · MaintainHub';
+  return 'MaintainHub · Residential Complaint Portal';
+}
+
 export default function AppRoutes() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    document.title = getDocumentTitle(pathname);
+  }, [pathname]);
+
   return (
     <Routes>
       {/* Public routes */}

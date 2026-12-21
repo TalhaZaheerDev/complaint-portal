@@ -1,4 +1,14 @@
-import { Card, CardActionArea, CardContent, Stack, Typography, alpha, useTheme } from '@mui/material';
+import {
+  Box,
+  Card,
+  CardActionArea,
+  CardContent,
+  Divider,
+  Stack,
+  Typography,
+  alpha,
+  useTheme,
+} from '@mui/material';
 import PlaceOutlinedIcon from '@mui/icons-material/PlaceOutlined';
 import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
 import PersonOutlineRoundedIcon from '@mui/icons-material/PersonOutlineRounded';
@@ -7,10 +17,11 @@ import { useNavigate } from 'react-router-dom';
 import { OverdueBadge, PriorityChip, StatusChip } from '../common';
 import { formatDate } from '../../utils/formatters';
 
-export default function ComplaintCard({ complaint, showAssignee = true }) {
+export default function ComplaintCard({ complaint, showAssignee = true, renderActions }) {
   const navigate = useNavigate();
   const theme = useTheme();
   const isOverdue = Boolean(complaint.is_overdue);
+  const actions = renderActions ? renderActions(complaint) : null;
 
   return (
     <Card
@@ -22,7 +33,13 @@ export default function ComplaintCard({ complaint, showAssignee = true }) {
     >
       <CardActionArea onClick={() => navigate(`/complaints/${complaint.id}`)}>
         <CardContent sx={{ p: 2.25 }}>
-          <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1} sx={{ mb: 1 }}>
+          <Stack
+            direction="row"
+            justifyContent="space-between"
+            alignItems="center"
+            spacing={1}
+            sx={{ mb: 1 }}
+          >
             <Typography variant="caption" color="text.secondary" fontWeight={600}>
               #{complaint.id}
             </Typography>
@@ -66,15 +83,29 @@ export default function ComplaintCard({ complaint, showAssignee = true }) {
               </Typography>
             </Stack>
 
-            {showAssignee && complaint.assigned_name && (
+            {showAssignee && (
               <Stack direction="row" spacing={1} alignItems="center">
                 <PersonOutlineRoundedIcon sx={{ fontSize: 16 }} />
-                <Typography variant="caption">Assigned to {complaint.assigned_name}</Typography>
+                <Typography variant="caption">
+                  {complaint.assigned_name ? `Assigned to ${complaint.assigned_name}` : 'Unassigned'}
+                </Typography>
               </Stack>
             )}
           </Stack>
         </CardContent>
       </CardActionArea>
+
+      {actions && (
+        <>
+          <Divider />
+          <Box
+            sx={{ px: 2, py: 1.25, display: 'flex', justifyContent: 'flex-end', gap: 1 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {actions}
+          </Box>
+        </>
+      )}
     </Card>
   );
 }

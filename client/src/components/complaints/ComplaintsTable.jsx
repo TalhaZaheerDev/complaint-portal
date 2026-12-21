@@ -15,9 +15,15 @@ import { useNavigate } from 'react-router-dom';
 import { OverdueBadge, PriorityChip, StatusChip } from '../common';
 import { formatDate } from '../../utils/formatters';
 
-export default function ComplaintsTable({ complaints, showAssignee = true }) {
+export default function ComplaintsTable({
+  complaints,
+  showAssignee = true,
+  renderActions,
+  footer,
+}) {
   const navigate = useNavigate();
   const theme = useTheme();
+  const hasActions = Boolean(renderActions);
 
   return (
     <Card>
@@ -34,6 +40,11 @@ export default function ComplaintsTable({ complaints, showAssignee = true }) {
               <TableCell sx={{ fontWeight: 600 }}>Due</TableCell>
               <TableCell sx={{ fontWeight: 600 }}>Created</TableCell>
               {showAssignee && <TableCell sx={{ fontWeight: 600 }}>Assignee</TableCell>}
+              {hasActions && (
+                <TableCell align="right" sx={{ fontWeight: 600 }}>
+                  Actions
+                </TableCell>
+              )}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -55,7 +66,10 @@ export default function ComplaintsTable({ complaints, showAssignee = true }) {
                   sx={{
                     cursor: 'pointer',
                     backgroundColor: isOverdue
-                      ? alpha(theme.palette.semantic.overdue.main, theme.palette.mode === 'dark' ? 0.08 : 0.03)
+                      ? alpha(
+                          theme.palette.semantic.overdue.main,
+                          theme.palette.mode === 'dark' ? 0.08 : 0.03
+                        )
                       : 'inherit',
                   }}
                 >
@@ -64,7 +78,7 @@ export default function ComplaintsTable({ complaints, showAssignee = true }) {
                       #{complaint.id}
                     </Typography>
                   </TableCell>
-                  <TableCell sx={{ maxWidth: 260 }}>
+                  <TableCell sx={{ maxWidth: 240 }}>
                     <Typography variant="body2" fontWeight={600} noWrap>
                       {complaint.title}
                     </Typography>
@@ -110,12 +124,23 @@ export default function ComplaintsTable({ complaints, showAssignee = true }) {
                       </Typography>
                     </TableCell>
                   )}
+                  {hasActions && (
+                    <TableCell
+                      align="right"
+                      onClick={(e) => e.stopPropagation()}
+                      onKeyDown={(e) => e.stopPropagation()}
+                      sx={{ whiteSpace: 'nowrap' }}
+                    >
+                      {renderActions(complaint)}
+                    </TableCell>
+                  )}
                 </TableRow>
               );
             })}
           </TableBody>
         </Table>
       </TableContainer>
+      {footer}
     </Card>
   );
 }
