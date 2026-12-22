@@ -1,5 +1,4 @@
-import { Chip, alpha, useTheme } from '@mui/material';
-import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
+import { Box, Chip, alpha, useTheme } from '@mui/material';
 
 export default function OverdueBadge({ size = 'small', label = 'Overdue' }) {
   const theme = useTheme();
@@ -9,13 +8,30 @@ export default function OverdueBadge({ size = 'small', label = 'Overdue' }) {
   return (
     <Chip
       size={size}
-      icon={<WarningAmberRoundedIcon sx={{ fontSize: 15, color: 'inherit !important' }} />}
+      icon={
+        <Box
+          component="span"
+          sx={{
+            width: 7,
+            height: 7,
+            borderRadius: '50%',
+            bgcolor: overdue.main,
+            ml: '10px !important',
+            mr: '-4px !important',
+            flexShrink: 0,
+          }}
+        />
+      }
       label={label}
       sx={{
         fontWeight: 700,
-        backgroundColor: isDark ? alpha(overdue.main, 0.22) : overdue.light,
-        color: isDark ? '#fca5a5' : overdue.text,
+        borderRadius: 9999,
+        backgroundColor: isDark ? overdue.dark : overdue.light,
+        color: isDark ? overdue.darkText : overdue.text,
         border: `1px solid ${alpha(overdue.main, isDark ? 0.5 : 0.3)}`,
+        '& .MuiChip-label': {
+          px: 1.25,
+        },
       }}
     />
   );

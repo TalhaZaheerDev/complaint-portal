@@ -7,13 +7,8 @@ import {
   CardContent,
   Grid,
   Stack,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableHead,
-  TableRow,
   Typography,
+  alpha,
   useTheme,
 } from '@mui/material';
 import PendingActionsRoundedIcon from '@mui/icons-material/PendingActionsRounded';
@@ -43,7 +38,6 @@ import { getMeta } from '../../api/meta';
 import { getErrorMessage } from '../../api/axios';
 import { useNotify } from '../../context/NotificationContext';
 import {
-  EmptyState,
   LoadingSkeleton,
   OverdueBadge,
   PageHeader,
@@ -101,13 +95,25 @@ export default function DashboardPage() {
   }));
 
   const categoryData = dashboard?.byCategory || [];
+  const maxCategoryCount = Math.max(0, ...categoryData.map((d) => d.count));
   const stats = dashboard?.stats || { pending: 0, overdue: 0, resolved: 0, total: 0 };
 
   const tooltipStyle = {
-    backgroundColor: theme.palette.background.paper,
-    border: `1px solid ${theme.palette.divider}`,
-    borderRadius: 8,
-    color: theme.palette.text.primary,
+    backgroundColor: theme.palette.surfaces.tooltipBg,
+    border: `1px solid ${alpha('#FFFFFF', 0.14)}`,
+    borderRadius: 12,
+    color: theme.palette.surfaces.tooltipText,
+    boxShadow: '0 10px 26px rgba(11, 31, 58, 0.28)',
+  };
+
+  const tooltipItemStyle = {
+    color: theme.palette.surfaces.tooltipText,
+  };
+
+  const tooltipLabelStyle = {
+    color: alpha('#FFFFFF', 0.78),
+    fontWeight: 600,
+    marginBottom: 4,
   };
 
   return (
@@ -179,6 +185,7 @@ export default function DashboardPage() {
                 label="Total Complaints"
                 value={stats.total}
                 color="primary"
+                variant="hero"
               />
             </Grid>
           </Grid>
@@ -215,7 +222,11 @@ export default function DashboardPage() {
                               <Cell key={entry.priority} fill={entry.color} />
                             ))}
                           </Pie>
-                          <RechartsTooltip contentStyle={tooltipStyle} />
+                          <RechartsTooltip
+                            contentStyle={tooltipStyle}
+                            itemStyle={tooltipItemStyle}
+                            labelStyle={tooltipLabelStyle}
+                          />
                           <Legend
                             wrapperStyle={{
                               color: theme.palette.text.secondary,
@@ -250,6 +261,29 @@ export default function DashboardPage() {
                           layout="vertical"
                           margin={{ top: 8, right: 24, left: 16, bottom: 8 }}
                         >
+                          <defs>
+                            <pattern
+                              id="blueStripePattern"
+                              width="8"
+                              height="8"
+                              patternUnits="userSpaceOnUse"
+                              patternTransform="rotate(45)"
+                            >
+                              <rect
+                                width="8"
+                                height="8"
+                                fill={alpha(theme.palette.brand.blue, 0.10)}
+                              />
+                              <line
+                                x1="0"
+                                y1="0"
+                                x2="0"
+                                y2="8"
+                                stroke={theme.palette.surfaces.chartBarPatternColor}
+                                strokeWidth="3.5"
+                              />
+                            </pattern>
+                          </defs>
                           <CartesianGrid
                             strokeDasharray="3 3"
                             stroke={theme.palette.divider}
@@ -266,14 +300,29 @@ export default function DashboardPage() {
                             width={100}
                             tick={{ fill: theme.palette.text.secondary, fontSize: 12 }}
                           />
-                          <RechartsTooltip contentStyle={tooltipStyle} />
+                          <RechartsTooltip
+                            contentStyle={tooltipStyle}
+                            itemStyle={tooltipItemStyle}
+                            labelStyle={tooltipLabelStyle}
+                            cursor={{ fill: alpha(theme.palette.brand.blue, 0.06) }}
+                          />
                           <Bar
                             dataKey="count"
                             name="Complaints"
-                            fill={theme.palette.primary.main}
-                            radius={[0, 6, 6, 0]}
+                            radius={[0, 8, 8, 0]}
                             barSize={24}
-                          />
+                          >
+                            {categoryData.map((entry, idx) => (
+                              <Cell
+                                key={`${entry.name}-${idx}`}
+                                fill={
+                                  entry.count === maxCategoryCount && maxCategoryCount > 0
+                                    ? theme.palette.surfaces.chartBarHighlight
+                                    : 'url(#blueStripePattern)'
+                                }
+                              />
+                            ))}
+                          </Bar>
                         </BarChart>
                       </ResponsiveContainer>
                     </Box>
@@ -283,111 +332,149 @@ export default function DashboardPage() {
             </Grid>
           </Grid>
 
-          {/* Needs attention table (overdue complaints) */}
-          <Card>
-            <CardContent sx={{ p: { xs: 2.25, sm: 3 }, pb: 1 }}>
-              <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+          {/* Needs attention card (dark navy surface with white pill rows + ice-blue Assign button) */}
+          <Card
+            sx={{
+              backgroundColor: theme.palette.surfaces.navyCardBg,
+              backgroundImage: `linear-gradient(135deg, ${theme.palette.surfaces.heroSheen} 0%, ${theme.palette.surfaces.navyCardBg} 55%)`,
+              color: theme.palette.surfaces.navyCardText,
+              border: `1px solid ${alpha('#FFFFFF', 0.10)}`,
+              backdropFilter: 'none',
+              boxShadow: '0 14px 34px rgba(11, 31, 58, 0.24)',
+            }}
+          >
+            <CardContent sx={{ p: { xs: 2.25, sm: 3 } }}>
+              <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                 <Stack direction="row" spacing={1} alignItems="center">
-                  <WarningAmberRoundedIcon color="error" fontSize="small" />
-                  <Typography variant="h6">
+                  <WarningAmberRoundedIcon sx={{ color: theme.palette.surfaces.heroAccent }} fontSize="small" />
+                  <Typography variant="h6" sx={{ color: '#FFFFFF' }}>
                     Needs attention ({overdueList.length})
                   </Typography>
                 </Stack>
                 <Button
                   size="small"
                   onClick={() => navigate('/complaints?overdue=true')}
+                  sx={{
+                    backgroundColor: alpha('#FFFFFF', 0.10),
+                    color: '#FFFFFF',
+                    '&:hover': {
+                      backgroundColor: alpha('#FFFFFF', 0.18),
+                    },
+                  }}
                 >
                   View all
                 </Button>
               </Stack>
-            </CardContent>
 
-            {overdueList.length === 0 ? (
-              <Box sx={{ px: 3, pb: 3 }}>
-                <EmptyState
-                  icon={CheckCircleOutlineRoundedIcon}
-                  title="No overdue complaints"
-                  description="All active complaints are currently within their SLA deadlines."
-                />
-              </Box>
-            ) : (
-              <TableContainer>
-                <Table size="small" aria-label="Overdue complaints table">
-                  <TableHead>
-                    <TableRow>
-                      <TableCell sx={{ fontWeight: 600 }}>ID</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Title</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Priority</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Status</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Due</TableCell>
-                      <TableCell sx={{ fontWeight: 600 }}>Assignee</TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 600 }}>
-                        Action
-                      </TableCell>
-                    </TableRow>
-                  </TableHead>
-                  <TableBody>
-                    {overdueList.map((complaint) => (
-                      <TableRow
-                        key={complaint.id}
-                        hover
-                        sx={{ cursor: 'pointer' }}
-                        onClick={() => navigate(`/complaints/${complaint.id}`)}
-                      >
-                        <TableCell>#{complaint.id}</TableCell>
-                        <TableCell sx={{ maxWidth: 260 }}>
-                          <Typography variant="body2" fontWeight={600} noWrap>
-                            {complaint.title}
-                          </Typography>
-                        </TableCell>
-                        <TableCell>
-                          <PriorityChip priority={complaint.priority} />
-                        </TableCell>
-                        <TableCell>
-                          <StatusChip status={complaint.status} />
-                        </TableCell>
-                        <TableCell>
-                          <Stack direction="row" spacing={0.75} alignItems="center">
-                            <Typography variant="body2" color="error.main" fontWeight={600} noWrap>
-                              {formatDate(complaint.due_at)}
-                            </Typography>
-                            <OverdueBadge />
-                          </Stack>
-                        </TableCell>
-                        <TableCell>
-                          <Typography variant="body2" color="text.secondary" noWrap>
-                            {complaint.assigned_name || 'Unassigned'}
-                          </Typography>
-                        </TableCell>
-                        <TableCell
-                          align="right"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {!complaint.assigned_to ? (
-                            <Button
-                              size="small"
-                              variant="contained"
-                              startIcon={<PersonAddAlt1RoundedIcon />}
-                              onClick={() => setAssignTarget(complaint)}
-                            >
-                              Assign
-                            </Button>
-                          ) : (
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              onClick={() => navigate(`/complaints/${complaint.id}`)}
-                            >
-                              View
-                            </Button>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            )}
+              {overdueList.length === 0 ? (
+                <Box
+                  sx={{
+                    py: 5,
+                    px: 3,
+                    textAlign: 'center',
+                    borderRadius: 4,
+                    border: `1px dashed ${alpha('#FFFFFF', 0.2)}`,
+                  }}
+                >
+                  <CheckCircleOutlineRoundedIcon
+                    sx={{ fontSize: 32, color: theme.palette.surfaces.heroAccent, mb: 1 }}
+                  />
+                  <Typography variant="subtitle1" fontWeight={600} sx={{ color: '#FFFFFF' }}>
+                    No overdue complaints
+                  </Typography>
+                  <Typography variant="body2" sx={{ color: alpha('#FFFFFF', 0.72) }}>
+                    All active complaints are currently within their SLA deadlines.
+                  </Typography>
+                </Box>
+              ) : (
+                <Stack spacing={1.25}>
+                  {overdueList.map((complaint) => (
+                    <Box
+                      key={complaint.id}
+                      tabIndex={0}
+                      role="link"
+                      onClick={() => navigate(`/complaints/${complaint.id}`)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          navigate(`/complaints/${complaint.id}`);
+                        }
+                      }}
+                      sx={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'center',
+                        gap: 1.5,
+                        px: 2.25,
+                        py: 1.5,
+                        borderRadius: '16px',
+                        cursor: 'pointer',
+                        backgroundColor: theme.palette.surfaces.navyCardRowBg,
+                        border: `1px solid ${alpha('#FFFFFF', 0.08)}`,
+                        transition: 'background-color 150ms ease',
+                        '&:hover': {
+                          backgroundColor: alpha('#FFFFFF', 0.11),
+                        },
+                      }}
+                    >
+                      <Typography variant="body2" sx={{ color: alpha('#FFFFFF', 0.68), fontWeight: 600, minWidth: 38 }}>
+                        #{complaint.id}
+                      </Typography>
+
+                      <Box sx={{ flex: '1 1 200px', minWidth: 0 }}>
+                        <Typography variant="body2" fontWeight={600} noWrap sx={{ color: '#FFFFFF' }}>
+                          {complaint.title}
+                        </Typography>
+                        <Typography variant="caption" sx={{ color: alpha('#FFFFFF', 0.68) }} noWrap display="block">
+                          {complaint.assigned_name || 'Unassigned'} &middot; Due {formatDate(complaint.due_at)}
+                        </Typography>
+                      </Box>
+
+                      <Stack direction="row" spacing={0.75} alignItems="center" flexWrap="wrap" useFlexGap>
+                        <PriorityChip priority={complaint.priority} />
+                        <StatusChip status={complaint.status} />
+                        <OverdueBadge />
+                      </Stack>
+
+                      <Box onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                        {!complaint.assigned_to ? (
+                          <Button
+                            size="small"
+                            startIcon={<PersonAddAlt1RoundedIcon />}
+                            onClick={() => setAssignTarget(complaint)}
+                            sx={{
+                              backgroundColor: theme.palette.surfaces.heroAccent,
+                              color: theme.palette.brand.navy,
+                              fontWeight: 700,
+                              '&:hover': {
+                                backgroundColor: alpha(theme.palette.surfaces.heroAccent, 0.88),
+                                transform: 'translateY(-1px)',
+                              },
+                            }}
+                          >
+                            Assign
+                          </Button>
+                        ) : (
+                          <Button
+                            size="small"
+                            onClick={() => navigate(`/complaints/${complaint.id}`)}
+                            sx={{
+                              backgroundColor: alpha('#FFFFFF', 0.12),
+                              color: '#FFFFFF',
+                              '&:hover': {
+                                backgroundColor: alpha('#FFFFFF', 0.2),
+                              },
+                            }}
+                          >
+                            View
+                          </Button>
+                        )}
+                      </Box>
+                    </Box>
+                  ))}
+                </Stack>
+              )}
+            </CardContent>
           </Card>
         </Stack>
       )}

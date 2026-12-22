@@ -34,7 +34,7 @@ export default function DemoAccounts({ onSelect }) {
             onClick={() => onSelect(account)}
             sx={{
               height: 36,
-              borderRadius: '8px',
+              borderRadius: 9999,
               fontSize: '0.82rem',
               fontWeight: 500,
               color: 'text.primary',

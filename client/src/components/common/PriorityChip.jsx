@@ -1,8 +1,7 @@
-import { Chip, alpha, useTheme } from '@mui/material';
-import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
+import { Box, Chip, alpha, useTheme } from '@mui/material';
 import { formatPriority } from '../../utils/formatters';
 
-export default function PriorityChip({ priority, size = 'small', showIcon = false }) {
+export default function PriorityChip({ priority, size = 'small', showIcon: _showIcon = false }) {
   const theme = useTheme();
   const isDark = theme.palette.mode === 'dark';
   const colorSet =
@@ -11,13 +10,30 @@ export default function PriorityChip({ priority, size = 'small', showIcon = fals
   return (
     <Chip
       size={size}
-      icon={showIcon ? <FlagOutlinedIcon sx={{ fontSize: 15, color: 'inherit !important' }} /> : undefined}
+      icon={
+        <Box
+          component="span"
+          sx={{
+            width: 7,
+            height: 7,
+            borderRadius: '50%',
+            bgcolor: colorSet.main,
+            ml: '10px !important',
+            mr: '-4px !important',
+            flexShrink: 0,
+          }}
+        />
+      }
       label={formatPriority(priority)}
       sx={{
         fontWeight: 600,
-        backgroundColor: isDark ? alpha(colorSet.main, 0.2) : colorSet.light,
-        color: isDark ? alpha(colorSet.light, 0.95) : colorSet.text,
-        border: `1px solid ${alpha(colorSet.main, isDark ? 0.45 : 0.25)}`,
+        borderRadius: 9999,
+        backgroundColor: isDark ? colorSet.dark : colorSet.light,
+        color: isDark ? colorSet.darkText : colorSet.text,
+        border: `1px solid ${alpha(colorSet.main, isDark ? 0.42 : 0.26)}`,
+        '& .MuiChip-label': {
+          px: 1.25,
+        },
       }}
     />
   );

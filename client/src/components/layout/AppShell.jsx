@@ -20,7 +20,7 @@ export default function AppShell() {
           width: { xs: '100%', md: `calc(100% - ${DRAWER_WIDTH}px)` },
           minWidth: 0,
           p: { xs: 2, sm: 3 },
-          backgroundColor: 'background.default',
+          backgroundColor: 'transparent',
         }}
       >
         <Toolbar />

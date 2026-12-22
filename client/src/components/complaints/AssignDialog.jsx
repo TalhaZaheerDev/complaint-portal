@@ -65,8 +65,11 @@ export default function AssignDialog({ open, complaint, staffList = [], onClose,
             <strong>#{complaint?.id} {complaint?.title}</strong>.
           </Typography>
           <FormControl fullWidth required>
-            <InputLabel id="assign-staff-label">Staff member</InputLabel>
+            <InputLabel id="assign-staff-label" htmlFor="assign-staff-select">
+              Staff member
+            </InputLabel>
             <Select
+              id="assign-staff-select"
               labelId="assign-staff-label"
               label="Staff member"
               value={staffId}

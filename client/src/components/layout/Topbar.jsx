@@ -53,8 +53,11 @@ export default function Topbar({ onMenuClick }) {
       sx={{
         width: { md: `calc(100% - ${DRAWER_WIDTH}px)` },
         ml: { md: `${DRAWER_WIDTH}px` },
-        backgroundColor: alpha(theme.palette.background.paper, 0.85),
-        backdropFilter: 'blur(10px)',
+        backgroundColor:
+          theme.palette.mode === 'dark'
+            ? alpha(theme.palette.background.paper, 0.86)
+            : 'rgba(255, 255, 255, 0.68)',
+        backdropFilter: 'blur(12px)',
         borderBottom: `1px solid ${theme.palette.divider}`,
       }}
     >
@@ -96,7 +99,8 @@ export default function Topbar({ onMenuClick }) {
               sx={{
                 width: 36,
                 height: 36,
-                bgcolor: theme.palette.primary.main,
+                bgcolor: theme.palette.surfaces.activeNavBg,
+                color: theme.palette.surfaces.activeNavIcon,
                 fontSize: '0.875rem',
                 fontWeight: 600,
               }}

@@ -9,7 +9,6 @@ import {
   Stack,
   TextField,
   Typography,
-  alpha,
   useTheme,
 } from '@mui/material';
 import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
@@ -229,11 +228,7 @@ export default function RegisterPage() {
             <Alert
               severity="error"
               sx={{
-                borderRadius: '8px',
-                backgroundColor: alpha(theme.palette.error.main, 0.08),
-                color: theme.palette.mode === 'dark' ? '#fca5a5' : '#991b1b',
-                border: `1px solid ${alpha(theme.palette.error.main, 0.25)}`,
-                '& .MuiAlert-icon': { color: 'error.main' },
+                borderRadius: '10px',
               }}
             >
               {apiError}
@@ -251,15 +246,8 @@ export default function RegisterPage() {
             }
             sx={{
               height: 44,
-              borderRadius: '8px',
               fontSize: '0.9375rem',
               fontWeight: 600,
-              boxShadow: 'none',
-              transition: 'background-color 160ms ease',
-              '&:hover': { boxShadow: 'none' },
-              '@media (prefers-reduced-motion: reduce)': {
-                transition: 'none',
-              },
             }}
           >
             {submitting ? 'Creating account...' : 'Create account'}

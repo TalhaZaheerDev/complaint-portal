@@ -120,6 +120,7 @@ export default function MyComplaintsPage() {
               label="Total"
               value={stats?.total ?? 0}
               color="primary"
+              variant="hero"
             />
           </Grid>
           <Grid item xs={6} md={3}>

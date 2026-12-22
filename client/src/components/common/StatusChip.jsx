@@ -1,4 +1,4 @@
-import { Chip, alpha, useTheme } from '@mui/material';
+import { Box, Chip, alpha, useTheme } from '@mui/material';
 import { formatStatus } from '../../utils/formatters';
 
 export default function StatusChip({ status, size = 'small' }) {
@@ -10,12 +10,27 @@ export default function StatusChip({ status, size = 'small' }) {
   return (
     <Chip
       size={size}
+      icon={
+        <Box
+          component="span"
+          sx={{
+            width: 7,
+            height: 7,
+            borderRadius: '50%',
+            bgcolor: colorSet.main,
+            ml: '10px !important',
+            mr: '-4px !important',
+            flexShrink: 0,
+          }}
+        />
+      }
       label={formatStatus(status)}
       sx={{
         fontWeight: 600,
-        backgroundColor: isDark ? alpha(colorSet.main, 0.2) : colorSet.light,
-        color: isDark ? alpha(colorSet.light, 0.95) : colorSet.text,
-        border: `1px solid ${alpha(colorSet.main, isDark ? 0.45 : 0.25)}`,
+        borderRadius: 9999,
+        backgroundColor: isDark ? colorSet.dark : colorSet.light,
+        color: isDark ? colorSet.darkText : colorSet.text,
+        border: `1px solid ${alpha(colorSet.main, isDark ? 0.42 : 0.26)}`,
         '& .MuiChip-label': {
           px: 1.25,
         },

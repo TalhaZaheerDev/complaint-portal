@@ -198,8 +198,11 @@ export default function NewComplaintPage() {
 
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2.25}>
                   <FormControl fullWidth required error={Boolean(errors.category_id)}>
-                    <InputLabel id="new-category-label">Category</InputLabel>
+                    <InputLabel id="new-category-label" htmlFor="new-category-select">
+                      Category
+                    </InputLabel>
                     <Select
+                      id="new-category-select"
                       labelId="new-category-label"
                       label="Category"
                       value={form.category_id}
@@ -217,8 +220,11 @@ export default function NewComplaintPage() {
                   </FormControl>
 
                   <FormControl fullWidth required error={Boolean(errors.location_id)}>
-                    <InputLabel id="new-location-label">Location</InputLabel>
+                    <InputLabel id="new-location-label" htmlFor="new-location-select">
+                      Location
+                    </InputLabel>
                     <Select
+                      id="new-location-select"
                       labelId="new-location-label"
                       label="Location"
                       value={form.location_id}

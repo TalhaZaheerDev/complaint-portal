@@ -56,8 +56,11 @@ export default function ComplaintFilters({
 
           <Grid item xs={6} sm={3} md={2}>
             <FormControl fullWidth size="small">
-              <InputLabel id="filter-status-label">Status</InputLabel>
+              <InputLabel id="filter-status-label" htmlFor="filter-status-select">
+                Status
+              </InputLabel>
               <Select
+                id="filter-status-select"
                 labelId="filter-status-label"
                 label="Status"
                 value={filters.status || ''}
@@ -75,8 +78,11 @@ export default function ComplaintFilters({
 
           <Grid item xs={6} sm={3} md={2}>
             <FormControl fullWidth size="small">
-              <InputLabel id="filter-priority-label">Priority</InputLabel>
+              <InputLabel id="filter-priority-label" htmlFor="filter-priority-select">
+                Priority
+              </InputLabel>
               <Select
+                id="filter-priority-select"
                 labelId="filter-priority-label"
                 label="Priority"
                 value={filters.priority || ''}
@@ -94,8 +100,11 @@ export default function ComplaintFilters({
 
           <Grid item xs={12} sm={6} md={2.25}>
             <FormControl fullWidth size="small">
-              <InputLabel id="filter-category-label">Category</InputLabel>
+              <InputLabel id="filter-category-label" htmlFor="filter-category-select">
+                Category
+              </InputLabel>
               <Select
+                id="filter-category-select"
                 labelId="filter-category-label"
                 label="Category"
                 value={filters.category_id || ''}

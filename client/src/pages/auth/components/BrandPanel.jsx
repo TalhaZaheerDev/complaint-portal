@@ -1,4 +1,4 @@
-import { Box, Stack, Typography, alpha } from '@mui/material';
+import { Box, Stack, Typography, alpha, useTheme } from '@mui/material';
 import HomeWorkOutlinedIcon from '@mui/icons-material/HomeWorkOutlined';
 import EditNoteOutlinedIcon from '@mui/icons-material/EditNoteOutlined';
 import TimelineOutlinedIcon from '@mui/icons-material/TimelineOutlined';
@@ -11,6 +11,11 @@ const FEATURES = [
 ];
 
 export default function BrandPanel() {
+  const theme = useTheme();
+  const { surfaces } = theme.palette;
+  const panelBg = surfaces.heroBg;
+  const accent = surfaces.heroAccent;
+
   return (
     <>
       {/* Slim header for mobile and tablet */}
@@ -22,9 +27,9 @@ export default function BrandPanel() {
           gap: 1.5,
           px: { xs: 2.5, sm: 4 },
           py: 2,
-          bgcolor: '#1e2652',
-          color: '#ffffff',
-          borderBottom: `1px solid ${alpha('#ffffff', 0.1)}`,
+          bgcolor: panelBg,
+          color: '#FFFFFF',
+          borderBottom: `1px solid ${alpha('#FFFFFF', 0.1)}`,
         }}
       >
         <Box
@@ -35,14 +40,14 @@ export default function BrandPanel() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            bgcolor: alpha('#ffffff', 0.14),
-            border: `1px solid ${alpha('#ffffff', 0.2)}`,
+            bgcolor: alpha(accent, 0.16),
+            border: `1px solid ${alpha(accent, 0.28)}`,
             flexShrink: 0,
           }}
         >
-          <HomeWorkOutlinedIcon sx={{ fontSize: 18 }} />
+          <HomeWorkOutlinedIcon sx={{ fontSize: 18, color: accent }} />
         </Box>
-        <Typography variant="subtitle1" sx={{ fontWeight: 600, fontSize: '0.95rem' }}>
+        <Typography variant="subtitle1" sx={{ fontWeight: 600, fontSize: '0.95rem', color: '#FFFFFF' }}>
           Residential Portal
         </Typography>
       </Box>
@@ -57,20 +62,12 @@ export default function BrandPanel() {
           minHeight: '100vh',
           px: { md: 5, lg: 7 },
           py: { md: 5, lg: 6 },
-          color: '#ffffff',
+          color: '#FFFFFF',
           position: 'relative',
           overflow: 'hidden',
-          background: 'linear-gradient(160deg, #1b224a 0%, #273168 100%)',
-          // Faint geometric grid texture for calm B2B structure
-          '&::before': {
-            content: '""',
-            position: 'absolute',
-            inset: 0,
-            backgroundImage:
-              'linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px)',
-            backgroundSize: '40px 40px',
-            pointerEvents: 'none',
-          },
+          backgroundColor: panelBg,
+          backgroundImage: `linear-gradient(145deg, ${surfaces.heroSheen} 0%, ${panelBg} 58%), radial-gradient(${surfaces.heroDot} 1.25px, transparent 1.25px)`,
+          backgroundSize: '100% 100%, 24px 24px',
         }}
       >
         {/* Top brand mark */}
@@ -79,17 +76,19 @@ export default function BrandPanel() {
             sx={{
               width: 36,
               height: 36,
-              borderRadius: '8px',
+              borderRadius: '10px',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              bgcolor: alpha('#ffffff', 0.12),
-              border: `1px solid ${alpha('#ffffff', 0.18)}`,
+              bgcolor: alpha(accent, 0.16),
+              border: `1px solid ${alpha(accent, 0.28)}`,
             }}
           >
-            <HomeWorkOutlinedIcon sx={{ fontSize: 20 }} />
+            <HomeWorkOutlinedIcon sx={{ fontSize: 20, color: accent }} />
           </Box>
-          <Typography sx={{ fontWeight: 600, fontSize: '1rem', letterSpacing: '-0.01em' }}>
+          <Typography
+            sx={{ fontWeight: 600, fontSize: '1rem', letterSpacing: '-0.01em', color: '#FFFFFF' }}
+          >
             Residential Portal
           </Typography>
         </Stack>
@@ -103,6 +102,7 @@ export default function BrandPanel() {
               fontSize: { md: '1.85rem', lg: '2.15rem' },
               lineHeight: 1.2,
               letterSpacing: '-0.02em',
+              color: '#FFFFFF',
               mb: 2,
             }}
           >
@@ -113,7 +113,7 @@ export default function BrandPanel() {
               fontWeight: 400,
               fontSize: '0.975rem',
               lineHeight: 1.65,
-              color: alpha('#ffffff', 0.78),
+              color: alpha('#FFFFFF', 0.76),
               mb: 5,
             }}
           >
@@ -124,12 +124,12 @@ export default function BrandPanel() {
           <Stack spacing={2}>
             {FEATURES.map(({ icon: Icon, label }) => (
               <Stack direction="row" spacing={1.5} alignItems="center" key={label}>
-                <Icon sx={{ fontSize: 20, color: alpha('#ffffff', 0.85) }} />
+                <Icon sx={{ fontSize: 20, color: accent }} />
                 <Typography
                   sx={{
                     fontWeight: 400,
                     fontSize: '0.9rem',
-                    color: alpha('#ffffff', 0.88),
+                    color: alpha('#FFFFFF', 0.88),
                   }}
                 >
                   {label}
@@ -139,9 +139,9 @@ export default function BrandPanel() {
           </Stack>
         </Box>
 
-        {/* Spacer for balanced vertical alignment */}
+        {/* Bottom quiet caption */}
         <Box sx={{ position: 'relative' }}>
-          <Typography sx={{ fontSize: '0.78rem', color: alpha('#ffffff', 0.5) }}>
+          <Typography sx={{ fontSize: '0.78rem', color: alpha('#FFFFFF', 0.56) }}>
             Internal Operations &amp; Resident Support
           </Typography>
         </Box>

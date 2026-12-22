@@ -59,12 +59,12 @@ function SidebarContent({ onNavigate }) {
           sx={{
             width: 38,
             height: 38,
-            borderRadius: 2,
+            borderRadius: '12px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-            color: '#fff',
+            backgroundColor: theme.palette.surfaces.activeNavBg,
+            color: theme.palette.surfaces.activeNavIcon,
             flexShrink: 0,
           }}
         >
@@ -102,17 +102,23 @@ function SidebarContent({ onNavigate }) {
                   onClick={() => handleClick(path)}
                   aria-current={isActive ? 'page' : undefined}
                   sx={{
-                    borderRadius: 2,
-                    py: 1.1,
-                    px: 1.5,
+                    borderRadius: 9999,
+                    py: 1.05,
+                    px: 1.75,
+                    transition: 'background-color 160ms ease, color 160ms ease',
+                    '&:hover': {
+                      backgroundColor: alpha(theme.palette.primary.main, 0.08),
+                    },
                     '&.Mui-selected': {
-                      backgroundColor: alpha(theme.palette.primary.main, 0.12),
-                      color: theme.palette.primary.main,
+                      backgroundColor: theme.palette.surfaces.activeNavBg,
+                      color: theme.palette.surfaces.activeNavText,
                       '&:hover': {
-                        backgroundColor: alpha(theme.palette.primary.main, 0.16),
+                        backgroundColor: theme.palette.mode === 'dark'
+                          ? alpha(theme.palette.surfaces.activeNavBg, 0.85)
+                          : theme.palette.brand.navySheen,
                       },
                       '& .MuiListItemIcon-root': {
-                        color: theme.palette.primary.main,
+                        color: theme.palette.surfaces.activeNavIcon,
                       },
                     },
                   }}
@@ -161,6 +167,7 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
           '& .MuiDrawer-paper': {
             boxSizing: 'border-box',
             width: DRAWER_WIDTH,
+            backgroundColor: (theme) => theme.palette.surfaces.overlayPaper,
           },
         }}
       >
@@ -176,6 +183,12 @@ export default function Sidebar({ mobileOpen, onMobileClose }) {
           '& .MuiDrawer-paper': {
             boxSizing: 'border-box',
             width: DRAWER_WIDTH,
+            backgroundColor: (theme) =>
+              theme.palette.mode === 'dark'
+                ? theme.palette.background.paper
+                : 'rgba(255, 255, 255, 0.72)',
+            backdropFilter: (theme) =>
+              theme.palette.mode === 'dark' ? 'none' : 'blur(12px)',
             borderRight: (theme) => `1px solid ${theme.palette.divider}`,
           },
         }}

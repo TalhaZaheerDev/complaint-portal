@@ -199,6 +199,7 @@ export default function AssignmentsPage() {
               label="Assigned to me"
               value={stats.total}
               color="primary"
+              variant="hero"
             />
           </Grid>
           <Grid item xs={6} md={3}>

@@ -1,7 +1,7 @@
 import { Box, Typography, alpha } from '@mui/material';
 import BrandPanel from './BrandPanel';
 
-// Shared field styling for consistent 44px height, 8px radius, and primary focus ring
+// Shared field styling for consistent 44px height, 8px radius, and blue focus ring
 export const getAuthInputSx = (theme) => ({
   '& .MuiOutlinedInput-root': {
     height: 44,
@@ -10,20 +10,28 @@ export const getAuthInputSx = (theme) => ({
     transition: 'border-color 160ms ease, box-shadow 160ms ease',
     backgroundColor:
       theme.palette.mode === 'dark'
-        ? alpha(theme.palette.background.default, 0.5)
-        : '#ffffff',
-    '& fieldset': {
-      borderColor: theme.palette.mode === 'dark' ? alpha('#94a3b8', 0.28) : '#cbd5e1',
+        ? alpha(theme.palette.brand.darkBg, 0.55)
+        : '#FFFFFF',
+    '& .MuiOutlinedInput-notchedOutline': {
+      borderColor:
+        theme.palette.mode === 'dark'
+          ? 'rgba(232, 238, 249, 0.16)'
+          : 'rgba(15, 23, 42, 0.16)',
+      borderWidth: '1px',
     },
-    '&:hover fieldset': {
-      borderColor: theme.palette.mode === 'dark' ? alpha('#cbd5e1', 0.48) : '#94a3b8',
+    '&:hover .MuiOutlinedInput-notchedOutline': {
+      borderColor:
+        theme.palette.mode === 'dark'
+          ? 'rgba(232, 238, 249, 0.32)'
+          : 'rgba(15, 23, 42, 0.32)',
+      borderWidth: '1px',
     },
-    '&.Mui-focused fieldset': {
+    '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
       borderColor: theme.palette.primary.main,
-      borderWidth: '1.5px',
+      borderWidth: '1px',
     },
     '&.Mui-focused': {
-      boxShadow: `0 0 0 3px ${alpha(theme.palette.primary.main, 0.16)}`,
+      boxShadow: 'none',
     },
     '@media (prefers-reduced-motion: reduce)': {
       transition: 'none',
@@ -55,7 +63,8 @@ export default function AuthLayout({ children, maxWidth = 400 }) {
         minHeight: '100vh',
         display: 'grid',
         gridTemplateColumns: { xs: '1fr', md: '45% 55%' },
-        backgroundColor: 'background.paper',
+        backgroundColor: (theme) =>
+          theme.palette.mode === 'dark' ? theme.palette.brand.darkSurface : 'transparent',
       }}
     >
       <BrandPanel />
@@ -66,7 +75,12 @@ export default function AuthLayout({ children, maxWidth = 400 }) {
           display: 'flex',
           flexDirection: 'column',
           minHeight: { xs: 'calc(100vh - 65px)', md: '100vh' },
-          backgroundColor: 'background.paper',
+          backgroundColor: (theme) =>
+            theme.palette.mode === 'dark'
+              ? theme.palette.brand.darkSurface
+              : 'rgba(255, 255, 255, 0.82)',
+          backdropFilter: (theme) =>
+            theme.palette.mode === 'dark' ? 'none' : 'blur(10px)',
           px: { xs: 2.5, sm: 4, md: 6 },
           py: { xs: 4, md: 5 },
         }}
@@ -97,11 +111,11 @@ export default function AuthLayout({ children, maxWidth = 400 }) {
           </Box>
         </Box>
 
-        <Box component="footer" sx={{ pt: 4, textAlign: 'center' }}>
+        {/* <Box component="footer" sx={{ pt: 4, textAlign: 'center' }}>
           <Typography variant="caption" color="text.secondary">
             Web Engineering Project | Group 3
           </Typography>
-        </Box>
+        </Box> */}
       </Box>
     </Box>
   );
