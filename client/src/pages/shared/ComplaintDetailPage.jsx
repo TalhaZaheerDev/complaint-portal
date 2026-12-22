@@ -6,15 +6,10 @@ import {
   Card,
   CardContent,
   Divider,
-  Grid,
-  Paper,
   Stack,
   Typography,
+  useTheme,
 } from '@mui/material';
-import ArrowBackRoundedIcon from '@mui/icons-material/ArrowBackRounded';
-import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
-import SearchOffRoundedIcon from '@mui/icons-material/SearchOffRounded';
-import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useNotify } from '../../context/NotificationContext';
@@ -25,6 +20,7 @@ import {
   EmptyState,
   LoadingSkeleton,
   OverdueBadge,
+  PageHeader,
   PriorityChip,
   StatusChip,
 } from '../../components/common';
@@ -34,17 +30,23 @@ import {
   StatusTimeline,
 } from '../../components/complaints';
 
-function InfoItem({ label, value, highlight = false }) {
+function MetaPair({ label, value, highlight = false }) {
+  const theme = useTheme();
+  const { tokens, semantic } = theme.palette;
+
   return (
     <Box>
-      <Typography variant="caption" color="text.secondary" fontWeight={600} display="block">
+      <Typography variant="caption" display="block" sx={{ color: tokens.textMuted }}>
         {label}
       </Typography>
       <Typography
         variant="body2"
-        fontWeight={highlight ? 600 : 500}
-        color={highlight ? 'error.main' : 'text.primary'}
-        sx={{ mt: 0.25 }}
+        fontWeight={500}
+        sx={{
+          color: highlight ? semantic.overdue.dot : tokens.textPrimary,
+          mt: 0.25,
+          fontVariantNumeric: 'tabular-nums',
+        }}
       >
         {value}
       </Typography>
@@ -77,7 +79,7 @@ export default function ComplaintDetailPage() {
 
   if (loading) {
     return (
-      <Stack spacing={2.5}>
+      <Stack spacing={2}>
         <LoadingSkeleton variant="card" cards={2} />
         <LoadingSkeleton variant="table" rows={6} />
       </Stack>
@@ -86,22 +88,15 @@ export default function ComplaintDetailPage() {
 
   if (notFound) {
     return (
-      <Box sx={{ mt: 4 }}>
-        <EmptyState
-          icon={SearchOffRoundedIcon}
-          title="Complaint not found"
-          description="Complaint not found or you do not have access to view it."
-          action={
-            <Button
-              variant="contained"
-              startIcon={<ArrowBackRoundedIcon />}
-              onClick={() => navigate(backPath, { replace: true })}
-            >
-              Back to my list
-            </Button>
-          }
-        />
-      </Box>
+      <EmptyState
+        title="Complaint not found"
+        description="Complaint not found or you do not have access."
+        action={
+          <Button variant="outlined" onClick={() => navigate(backPath, { replace: true })}>
+            Back
+          </Button>
+        }
+      />
     );
   }
 
@@ -110,12 +105,7 @@ export default function ComplaintDetailPage() {
       <Alert
         severity="error"
         action={
-          <Button
-            color="inherit"
-            size="small"
-            startIcon={<RefreshRoundedIcon />}
-            onClick={refetch}
-          >
+          <Button color="inherit" size="small" onClick={refetch}>
             Retry
           </Button>
         }
@@ -134,125 +124,95 @@ export default function ComplaintDetailPage() {
 
   return (
     <>
-      <Button
-        color="inherit"
-        size="small"
-        startIcon={<ArrowBackRoundedIcon />}
-        onClick={() => navigate(backPath)}
-        sx={{ mb: 2, color: 'text.secondary' }}
+      <PageHeader
+        overline={`Complaint #${complaint.id}`}
+        title={complaint.title}
+        action={
+          <Button variant="outlined" onClick={() => navigate(backPath)}>
+            Back
+          </Button>
+        }
+      />
+
+      <Stack
+        direction="row"
+        spacing={1}
+        alignItems="center"
+        flexWrap="wrap"
+        useFlexGap
+        sx={{ mb: 2.5, mt: -1.5 }}
       >
-        Back
-      </Button>
+        <StatusChip status={complaint.status} />
+        <PriorityChip priority={complaint.priority} />
+        {isOverdue && <OverdueBadge />}
+      </Stack>
 
-      <Grid container spacing={3} alignItems="flex-start">
-        {/* Left column: details + comments */}
-        <Grid item xs={12} lg={8}>
-          <Stack spacing={2.5}>
-            {/* Header & description card */}
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 2fr) minmax(0, 1fr)' },
+          gap: '16px',
+          alignItems: 'start',
+        }}
+      >
+        {/* Left column */}
+        <Stack spacing={2}>
+            {isOverdue && (
+              <Alert severity="error">
+                Overdue: {formatDueLabel(complaint.due_at, true, complaint.status)}.
+              </Alert>
+            )}
+
+            {/* Meta strip + Description */}
             <Card>
-              <CardContent sx={{ p: { xs: 2.25, sm: 3 } }}>
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  alignItems="center"
-                  flexWrap="wrap"
-                  useFlexGap
-                  sx={{ mb: 1.25 }}
+              <CardContent sx={{ p: { xs: 2, sm: 2.5 } }}>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))' },
+                    gap: '16px',
+                    mb: 2,
+                  }}
                 >
-                  <Typography variant="caption" color="text.secondary" fontWeight={700}>
-                    COMPLAINT #{complaint.id}
-                  </Typography>
-                  <StatusChip status={complaint.status} />
-                  <PriorityChip priority={complaint.priority} showIcon />
-                  {isOverdue && <OverdueBadge />}
-                </Stack>
-
-                <Typography variant="h4" component="h1" sx={{ fontSize: { xs: '1.35rem', sm: '1.65rem' }, mb: 2 }}>
-                  {complaint.title}
-                </Typography>
-
-                {isOverdue && (
-                  <Alert
-                    severity="error"
-                    icon={<WarningAmberRoundedIcon />}
-                    sx={{ mb: 2.25, borderRadius: 2 }}
-                  >
-                    This complaint is{' '}
-                    <strong>{formatDueLabel(complaint.due_at, true, complaint.status)}</strong>.
-                  </Alert>
-                )}
-
-                <Paper
-                  elevation={0}
-                  variant="outlined"
-                  sx={{ p: 2, borderRadius: 2, bgcolor: 'background.default', mb: 2.5 }}
-                >
-                  <Typography variant="caption" color="text.secondary" fontWeight={600} display="block" sx={{ mb: 0.5 }}>
-                    Description
-                  </Typography>
-                  <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.65 }}>
-                    {complaint.description}
-                  </Typography>
-                </Paper>
-
-                <Divider sx={{ mb: 2.25 }} />
-
-                <Grid container spacing={2.25}>
-                  <Grid item xs={6} sm={4}>
-                    <InfoItem label="Category" value={complaint.category} />
-                  </Grid>
-                  <Grid item xs={6} sm={4}>
-                    <InfoItem
-                      label="Location"
-                      value={`${complaint.building} – ${complaint.area}`}
-                    />
-                  </Grid>
-                  <Grid item xs={6} sm={4}>
-                    <InfoItem label="Reported by" value={complaint.resident_name} />
-                  </Grid>
-                  <Grid item xs={6} sm={4}>
-                    <InfoItem
-                      label="Assigned to"
-                      value={complaint.assigned_name || 'Unassigned'}
-                    />
-                  </Grid>
-                  <Grid item xs={6} sm={4}>
-                    <InfoItem label="Created" value={formatDateTime(complaint.created_at)} />
-                  </Grid>
-                  <Grid item xs={12} sm={4}>
-                    <InfoItem label="Due date" value={dueText} highlight={isOverdue} />
-                  </Grid>
+                  <MetaPair label="Category" value={complaint.category} />
+                  <MetaPair label="Location" value={`${complaint.building} – ${complaint.area}`} />
+                  <MetaPair label="Reported by" value={complaint.resident_name} />
+                  <MetaPair label="Assigned to" value={complaint.assigned_name || 'Unassigned'} />
+                  <MetaPair label="Created" value={formatDateTime(complaint.created_at)} />
+                  <MetaPair label="Due" value={dueText} highlight={isOverdue} />
                   {complaint.resolved_at && (
-                    <Grid item xs={6} sm={4}>
-                      <InfoItem
-                        label="Resolved"
-                        value={formatDateTime(complaint.resolved_at)}
-                      />
-                    </Grid>
+                    <MetaPair label="Resolved" value={formatDateTime(complaint.resolved_at)} />
                   )}
-                </Grid>
+                </Box>
+
+                <Divider sx={{ my: 2 }} />
+
+                <Typography variant="overline" display="block" sx={{ mb: 0.75 }}>
+                  Description
+                </Typography>
+                <Typography
+                  variant="body2"
+                  color="text.secondary"
+                  sx={{ whiteSpace: 'pre-wrap', lineHeight: 1.6 }}
+                >
+                  {complaint.description}
+                </Typography>
               </CardContent>
             </Card>
 
-            {/* Comments thread */}
             <CommentThread
               complaintId={complaint.id}
               comments={comments}
-              onCommentAdded={(newComment) =>
-                setComments((prev) => [...prev, newComment])
-              }
+              onCommentAdded={(newComment) => setComments((prev) => [...prev, newComment])}
             />
-          </Stack>
-        </Grid>
+        </Stack>
 
-        {/* Right column: actions (staff/admin in Part 3) + status timeline */}
-        <Grid item xs={12} lg={4}>
-          <Stack spacing={2.5}>
-            <ComplaintActions complaint={complaint} onUpdated={refetch} />
-            <StatusTimeline history={history} />
-          </Stack>
-        </Grid>
-      </Grid>
+        {/* Right column */}
+        <Stack spacing={2}>
+          <ComplaintActions complaint={complaint} onUpdated={refetch} />
+          <StatusTimeline history={history} />
+        </Stack>
+      </Box>
     </>
   );
 }

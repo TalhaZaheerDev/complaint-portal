@@ -1,13 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Button, CircularProgress, Grid, Stack } from '@mui/material';
-import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined';
-import BuildOutlinedIcon from '@mui/icons-material/BuildOutlined';
-import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
-import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded';
-import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
-import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
-import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
-import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
+import { Alert, Box, Button, CircularProgress, Stack } from '@mui/material';
 import { useSearchParams } from 'react-router-dom';
 import { getComplaints, updateComplaintStatus } from '../../api/complaints';
 import { getDashboard } from '../../api/dashboard';
@@ -23,7 +15,7 @@ import {
 } from '../../components/common';
 import {
   ComplaintFilters,
-  ComplaintsList,
+  ComplaintPillRows,
   StatusActionDialog,
 } from '../../components/complaints';
 
@@ -31,14 +23,11 @@ const PRIORITY_RANK = { urgent: 0, high: 1, medium: 2, low: 3 };
 
 function sortAssignments(list) {
   return [...list].sort((a, b) => {
-    // 1. Overdue items always first
     if (Boolean(a.is_overdue) !== Boolean(b.is_overdue)) {
       return a.is_overdue ? -1 : 1;
     }
-    // 2. Urgent / higher priority next
     const rankDiff = (PRIORITY_RANK[a.priority] ?? 9) - (PRIORITY_RANK[b.priority] ?? 9);
     if (rankDiff !== 0) return rankDiff;
-    // 3. Soonest due date first
     return new Date(a.due_at).getTime() - new Date(b.due_at).getTime();
   });
 }
@@ -120,7 +109,7 @@ export default function AssignmentsPage() {
     setStartingId(complaint.id);
     try {
       await updateComplaintStatus(complaint.id, { status: 'in_progress' });
-      notify.success(`Work started on complaint #${complaint.id}.`);
+      notify.success(`Work started on #${complaint.id}.`);
       refreshAll();
     } catch (err) {
       notify.error(getErrorMessage(err, 'Failed to start work.'));
@@ -147,86 +136,55 @@ export default function AssignmentsPage() {
       return (
         <Button
           size="small"
-          variant="contained"
+          variant="outlined"
           disabled={isStarting}
-          startIcon={
-            isStarting ? (
-              <CircularProgress size={14} color="inherit" />
-            ) : (
-              <PlayArrowRoundedIcon />
-            )
-          }
+          startIcon={isStarting ? <CircularProgress size={12} color="inherit" /> : null}
           onClick={() => handleStartWork(complaint)}
         >
           Start work
         </Button>
       );
     }
-
     if (complaint.status === 'in_progress') {
       return (
         <Button
           size="small"
-          variant="contained"
-          color="success"
-          startIcon={<CheckCircleOutlineRoundedIcon />}
+          variant="outlined"
           onClick={() => setResolveTarget(complaint)}
         >
           Resolve
         </Button>
       );
     }
-
     return null;
   };
 
   return (
     <>
       <PageHeader
-        title="My Assignments"
-        subtitle="Overdue and urgent maintenance tasks are sorted to the top."
+        overline="Staff"
+        title="My assignments"
+        subtitle="Overdue and urgent tasks are sorted first."
       />
 
       {statsLoading ? (
-        <Stack sx={{ mb: 3 }}>
+        <Stack sx={{ mb: 2.5 }}>
           <LoadingSkeleton variant="card" cards={4} />
         </Stack>
       ) : (
-        <Grid container spacing={2} sx={{ mb: 3 }}>
-          <Grid item xs={6} md={3}>
-            <StatCard
-              icon={AssignmentIndOutlinedIcon}
-              label="Assigned to me"
-              value={stats.total}
-              color="primary"
-              variant="hero"
-            />
-          </Grid>
-          <Grid item xs={6} md={3}>
-            <StatCard
-              icon={BuildOutlinedIcon}
-              label="In progress"
-              value={stats.inProgress}
-              color="warning"
-            />
-          </Grid>
-          <Grid item xs={6} md={3}>
-            <StatCard
-              icon={WarningAmberRoundedIcon}
-              label="Overdue"
-              value={stats.overdue}
-              color="error"
-            />
-          </Grid>
-          <Grid item xs={6} md={3}>
-            <StatCard
-              icon={TaskAltRoundedIcon}
-              label="Resolved"
-              value={stats.resolved}
-              color="success"
-            />
-          </Grid>
-        </Grid>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' },
+            gap: '16px',
+            mb: 2.5,
+          }}
+        >
+          <StatCard label="Assigned" value={stats.total} highlight />
+          <StatCard label="In progress" value={stats.inProgress} />
+          <StatCard label="Overdue" value={stats.overdue} />
+          <StatCard label="Resolved" value={stats.resolved} />
+        </Box>
       )}
 
       <ComplaintFilters
@@ -244,12 +202,7 @@ export default function AssignmentsPage() {
         <Alert
           severity="error"
           action={
-            <Button
-              color="inherit"
-              size="small"
-              startIcon={<RefreshRoundedIcon />}
-              onClick={refreshAll}
-            >
+            <Button color="inherit" size="small" onClick={refreshAll}>
               Retry
             </Button>
           }
@@ -258,12 +211,11 @@ export default function AssignmentsPage() {
         </Alert>
       ) : visibleComplaints.length === 0 ? (
         <EmptyState
-          icon={InboxOutlinedIcon}
-          title={hasFilters ? 'No matching assignments' : 'No tasks assigned yet'}
+          title={hasFilters ? 'No matching assignments' : 'No tasks assigned'}
           description={
             hasFilters
-              ? 'Try clearing your filters to view other assigned complaints.'
-              : 'When an admin assigns a complaint to you, it will appear here.'
+              ? 'Clear filters to view other assigned complaints.'
+              : 'Assigned maintenance complaints will appear here.'
           }
           action={
             hasFilters ? (
@@ -274,10 +226,9 @@ export default function AssignmentsPage() {
           }
         />
       ) : (
-        <ComplaintsList
+        <ComplaintPillRows
           complaints={visibleComplaints}
-          showAssignee={false}
-          renderActions={renderQuickAction}
+          renderAction={renderQuickAction}
         />
       )}
 

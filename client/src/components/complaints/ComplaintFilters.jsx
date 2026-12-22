@@ -1,20 +1,26 @@
 import {
+  Box,
   Button,
-  Card,
-  CardContent,
-  FormControl,
   FormControlLabel,
-  Grid,
   InputAdornment,
-  InputLabel,
   MenuItem,
   Select,
+  Stack,
   Switch,
   TextField,
+  useTheme,
 } from '@mui/material';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
-import ClearAllRoundedIcon from '@mui/icons-material/ClearAllRounded';
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from '../../utils/constants';
+import { FormField } from '../common';
+
+const filterInputSx = {
+  '& .MuiOutlinedInput-root': {
+    minHeight: 40,
+    height: 40,
+    fontSize: '0.8125rem',
+  },
+};
 
 export default function ComplaintFilters({
   filters,
@@ -24,6 +30,9 @@ export default function ComplaintFilters({
   onFilterChange,
   onClear,
 }) {
+  const theme = useTheme();
+  const { tokens } = theme.palette;
+
   const hasActiveFilters = Boolean(
     filters.status ||
       filters.priority ||
@@ -33,123 +42,132 @@ export default function ComplaintFilters({
   );
 
   return (
-    <Card sx={{ mb: 2.5 }}>
-      <CardContent sx={{ p: { xs: 2, sm: 2.25 } }}>
-        <Grid container spacing={2} alignItems="center">
-          <Grid item xs={12} sm={6} md={3}>
-            <TextField
-              fullWidth
-              size="small"
-              label="Search title"
-              placeholder="Search complaints..."
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <SearchRoundedIcon fontSize="small" color="action" />
-                  </InputAdornment>
-                ),
-              }}
-            />
-          </Grid>
+    <Box
+      sx={{
+        mb: 2,
+        p: 2,
+        borderRadius: '16px',
+        backgroundColor: tokens.cardBottom,
+        border: `1px solid ${tokens.border}`,
+      }}
+    >
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: {
+            xs: 'minmax(0, 1fr)',
+            sm: 'repeat(2, minmax(0, 1fr))',
+            lg: 'minmax(200px, 1.4fr) repeat(3, minmax(130px, 1fr)) auto auto',
+          },
+          gap: '12px',
+          alignItems: 'end',
+        }}
+      >
+        <FormField label="Search" htmlFor="filter-search">
+          <TextField
+            id="filter-search"
+            fullWidth
+            placeholder="Search by title..."
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            sx={filterInputSx}
+            InputProps={{
+              startAdornment: (
+                <InputAdornment position="start">
+                  <SearchRoundedIcon sx={{ fontSize: 16, color: tokens.textMuted }} />
+                </InputAdornment>
+              ),
+            }}
+          />
+        </FormField>
 
-          <Grid item xs={6} sm={3} md={2}>
-            <FormControl fullWidth size="small">
-              <InputLabel id="filter-status-label" htmlFor="filter-status-select">
-                Status
-              </InputLabel>
-              <Select
-                id="filter-status-select"
-                labelId="filter-status-label"
-                label="Status"
-                value={filters.status || ''}
-                onChange={(e) => onFilterChange('status', e.target.value)}
-              >
-                <MenuItem value="">All</MenuItem>
-                {STATUS_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
+        <FormField label="Status" htmlFor="filter-status-select">
+          <Select
+            id="filter-status-select"
+            displayEmpty
+            fullWidth
+            value={filters.status || ''}
+            onChange={(e) => onFilterChange('status', e.target.value)}
+            sx={{ minHeight: 40, height: 40, fontSize: '0.8125rem' }}
+          >
+            <MenuItem value="">All</MenuItem>
+            {STATUS_OPTIONS.map((opt) => (
+              <MenuItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormField>
 
-          <Grid item xs={6} sm={3} md={2}>
-            <FormControl fullWidth size="small">
-              <InputLabel id="filter-priority-label" htmlFor="filter-priority-select">
-                Priority
-              </InputLabel>
-              <Select
-                id="filter-priority-select"
-                labelId="filter-priority-label"
-                label="Priority"
-                value={filters.priority || ''}
-                onChange={(e) => onFilterChange('priority', e.target.value)}
-              >
-                <MenuItem value="">All</MenuItem>
-                {PRIORITY_OPTIONS.map((opt) => (
-                  <MenuItem key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
+        <FormField label="Priority" htmlFor="filter-priority-select">
+          <Select
+            id="filter-priority-select"
+            displayEmpty
+            fullWidth
+            value={filters.priority || ''}
+            onChange={(e) => onFilterChange('priority', e.target.value)}
+            sx={{ minHeight: 40, height: 40, fontSize: '0.8125rem' }}
+          >
+            <MenuItem value="">All</MenuItem>
+            {PRIORITY_OPTIONS.map((opt) => (
+              <MenuItem key={opt.value} value={opt.value}>
+                {opt.label}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormField>
 
-          <Grid item xs={12} sm={6} md={2.25}>
-            <FormControl fullWidth size="small">
-              <InputLabel id="filter-category-label" htmlFor="filter-category-select">
-                Category
-              </InputLabel>
-              <Select
-                id="filter-category-select"
-                labelId="filter-category-label"
-                label="Category"
-                value={filters.category_id || ''}
-                onChange={(e) => onFilterChange('category_id', e.target.value)}
-              >
-                <MenuItem value="">All</MenuItem>
-                {categories.map((cat) => (
-                  <MenuItem key={cat.id} value={String(cat.id)}>
-                    {cat.name}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Grid>
+        <FormField label="Category" htmlFor="filter-category-select">
+          <Select
+            id="filter-category-select"
+            displayEmpty
+            fullWidth
+            value={filters.category_id || ''}
+            onChange={(e) => onFilterChange('category_id', e.target.value)}
+            sx={{ minHeight: 40, height: 40, fontSize: '0.8125rem' }}
+          >
+            <MenuItem value="">All</MenuItem>
+            {categories.map((cat) => (
+              <MenuItem key={cat.id} value={String(cat.id)}>
+                {cat.name}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormField>
 
-          <Grid item xs={7} sm={4} md={1.75}>
-            <FormControlLabel
-              control={
-                <Switch
-                  checked={filters.overdue === 'true'}
-                  onChange={(e) =>
-                    onFilterChange('overdue', e.target.checked ? 'true' : '')
-                  }
-                  color="error"
-                  size="small"
-                />
-              }
-              label="Overdue"
-              sx={{ m: 0 }}
-            />
-          </Grid>
+        <Stack justifyContent="center" sx={{ height: 40 }}>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={filters.overdue === 'true'}
+                onChange={(e) =>
+                  onFilterChange('overdue', e.target.checked ? 'true' : '')
+                }
+                color="error"
+                size="small"
+              />
+            }
+            label="Overdue"
+            sx={{
+              m: 0,
+              '& .MuiFormControlLabel-label': {
+                fontSize: '0.8125rem',
+                color: tokens.textSecondary,
+              },
+            }}
+          />
+        </Stack>
 
-          <Grid item xs={5} sm={2} md={1} sx={{ textAlign: { xs: 'right', md: 'right' } }}>
-            <Button
-              size="small"
-              color="inherit"
-              disabled={!hasActiveFilters}
-              onClick={onClear}
-              startIcon={<ClearAllRoundedIcon />}
-            >
-              Clear
-            </Button>
-          </Grid>
-        </Grid>
-      </CardContent>
-    </Card>
+        <Button
+          size="small"
+          variant="outlined"
+          disabled={!hasActiveFilters}
+          onClick={onClear}
+          sx={{ height: 40, px: 2 }}
+        >
+          Clear
+        </Button>
+      </Box>
+    </Box>
   );
 }

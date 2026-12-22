@@ -7,11 +7,6 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import PersonAddAlt1RoundedIcon from '@mui/icons-material/PersonAddAlt1Rounded';
-import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
-import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
-import ReplayRoundedIcon from '@mui/icons-material/ReplayRounded';
-import TuneRoundedIcon from '@mui/icons-material/TuneRounded';
 import { getMeta } from '../../api/meta';
 import { updateComplaintStatus } from '../../api/complaints';
 import { getErrorMessage } from '../../api/axios';
@@ -60,9 +55,7 @@ export default function ComplaintActions({ complaint, onUpdated }) {
   const canResolve = canUpdateStatus && complaint.status === 'in_progress' && allowedNext.includes('resolved');
   const canReopen = canUpdateStatus && complaint.status === 'resolved' && allowedNext.includes('in_progress');
 
-  const hasAnyAction = canAssign || canStartWork || canResolve || canReopen;
-
-  if (!hasAnyAction) {
+  if (!canAssign && !canStartWork && !canResolve && !canReopen) {
     return null;
   }
 
@@ -70,7 +63,7 @@ export default function ComplaintActions({ complaint, onUpdated }) {
     setStarting(true);
     try {
       await updateComplaintStatus(complaint.id, { status: 'in_progress' });
-      notify.success(`Work started on complaint #${complaint.id}.`);
+      notify.success(`Work started on #${complaint.id}.`);
       onUpdated?.();
     } catch (err) {
       notify.error(getErrorMessage(err, 'Failed to start work.'));
@@ -82,18 +75,17 @@ export default function ComplaintActions({ complaint, onUpdated }) {
   return (
     <>
       <Card>
-        <CardContent sx={{ p: { xs: 2.25, sm: 3 } }}>
-          <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
-            <TuneRoundedIcon color="primary" fontSize="small" />
-            <Typography variant="h6">Actions</Typography>
-          </Stack>
+        <CardContent sx={{ p: { xs: 2, sm: 2.5 } }}>
+          <Typography variant="overline" display="block" sx={{ mb: 1.5 }}>
+            Actions
+          </Typography>
 
-          <Stack spacing={1.5}>
+          <Stack spacing={1.25}>
             {canAssign && (
               <Button
-                variant={complaint.assigned_to ? 'outlined' : 'contained'}
+                variant="contained"
+                color={complaint.assigned_to ? 'secondary' : 'primary'}
                 fullWidth
-                startIcon={<PersonAddAlt1RoundedIcon />}
                 onClick={() => setAssignOpen(true)}
                 disabled={starting}
               >
@@ -104,17 +96,11 @@ export default function ComplaintActions({ complaint, onUpdated }) {
             {canStartWork && (
               <Button
                 variant="contained"
-                color="primary"
+                color="secondary"
                 fullWidth
-                startIcon={
-                  starting ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <PlayArrowRoundedIcon />
-                  )
-                }
                 onClick={handleStartWork}
                 disabled={starting}
+                startIcon={starting ? <CircularProgress size={14} color="inherit" /> : null}
               >
                 {starting ? 'Starting...' : 'Start work'}
               </Button>
@@ -123,9 +109,8 @@ export default function ComplaintActions({ complaint, onUpdated }) {
             {canResolve && (
               <Button
                 variant="contained"
-                color="success"
+                color="primary"
                 fullWidth
-                startIcon={<CheckCircleOutlineRoundedIcon />}
                 onClick={() => setStatusDialog({ open: true, targetStatus: 'resolved' })}
               >
                 Mark as resolved
@@ -134,10 +119,9 @@ export default function ComplaintActions({ complaint, onUpdated }) {
 
             {canReopen && (
               <Button
-                variant="outlined"
-                color="warning"
+                variant="contained"
+                color="secondary"
                 fullWidth
-                startIcon={<ReplayRoundedIcon />}
                 onClick={() => setStatusDialog({ open: true, targetStatus: 'in_progress' })}
               >
                 Reopen complaint

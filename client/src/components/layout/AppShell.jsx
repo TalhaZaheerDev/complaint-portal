@@ -1,31 +1,26 @@
-import { useState } from 'react';
-import { Box, Fade, Toolbar } from '@mui/material';
+import { Box, Fade } from '@mui/material';
 import { Outlet, useLocation } from 'react-router-dom';
-import Sidebar, { DRAWER_WIDTH } from './Sidebar';
-import Topbar from './Topbar';
+import TopNav from './TopNav';
 
 export default function AppShell() {
-  const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh' }}>
-      <Topbar onMenuClick={() => setMobileOpen(true)} />
-      <Sidebar mobileOpen={mobileOpen} onMobileClose={() => setMobileOpen(false)} />
-
+    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <TopNav />
       <Box
         component="main"
         sx={{
-          flexGrow: 1,
-          width: { xs: '100%', md: `calc(100% - ${DRAWER_WIDTH}px)` },
-          minWidth: 0,
-          p: { xs: 2, sm: 3 },
-          backgroundColor: 'transparent',
+          flex: 1,
+          width: '100%',
+          maxWidth: 1280,
+          mx: 'auto',
+          px: { xs: 2, sm: 3 },
+          py: { xs: 3, sm: 4 },
         }}
       >
-        <Toolbar />
-        <Fade in key={location.pathname} timeout={220}>
-          <Box sx={{ maxWidth: 1280, mx: 'auto' }}>
+        <Fade in key={location.pathname} timeout={180}>
+          <Box>
             <Outlet />
           </Box>
         </Fade>

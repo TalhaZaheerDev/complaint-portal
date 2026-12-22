@@ -185,9 +185,9 @@ complaint-portal/
 ├── server/                     Express API
 │   └── src/
 │       ├── config/db.js        PostgreSQL pool + transaction helper
-│       ├── db/                 schema.sql, migrate.js, seed.js
-│       ├── middleware/auth.js  authenticate + authorize(roles)
-│       ├── routes/             auth, meta, complaints, dashboard
+│       ├── db/                 schema.sql, migrate.js, seed.js, migrations/
+│       ├── middleware/auth.js  authenticate (with is_active check) + authorize
+│       ├── routes/             auth, meta, complaints, dashboard, users, locations, categories
 │       ├── utils/sla.js        SLA hours and due-date calculation
 │       └── index.js            app entry point
 ├── client/                     React app (Vite)
@@ -198,7 +198,7 @@ complaint-portal/
 │       ├── hooks/              useComplaints, useComplaint
 │       ├── pages/              auth/, resident/, staff/, admin/, shared/
 │       ├── routes/             AppRoutes, ProtectedRoute
-│       ├── theme/              MUI light/dark theme
+│       ├── theme/              MUI dark-only design tokens
 │       └── utils/              constants, formatters
 └── docs/                       viva guides and screenshots
 ```
@@ -212,6 +212,7 @@ complaint-portal/
 | `npm run dev` | Start the API with auto-restart on file changes |
 | `npm start` | Start the API (used in production) |
 | `npm run db:migrate` | Drop and recreate all tables (**erases data**) |
+| `npm run db:migrate:001` | Add `is_active` to `locations` & `categories` (preserves data) |
 | `npm run db:seed` | Insert demo users, categories, locations and complaints |
 | `npm run db:reset` | `db:migrate` then `db:seed` |
 
@@ -230,7 +231,7 @@ complaint-portal/
 ```text
 +-----------------------------------------------------------------------+
 |                         Browser (React 18 + Vite)                     |
-|  MUI Theme (Light/Dark)  |  React Router v6 (ProtectedRoute by Role)  |
+|  MUI Theme (Dark-Only)  |  React Router v6 (ProtectedRoute by Role)   |
 |  AuthContext + NotificationContext  |  Custom Hooks (useComplaints)   |
 |  Axios Instance (JWT Request Interceptor + 401 Response Interceptor)  |
 +-----------------------------------+-----------------------------------+
@@ -241,6 +242,7 @@ complaint-portal/
 |  Middleware: helmet, cors, express.json, morgan, authenticate,        |
 |              authorize(roles...)                                      |
 |  Routes: /api/auth | /api/meta | /api/complaints | /api/dashboard     |
+|          /api/users                                                   |
 +-----------------------------------+-----------------------------------+
                                     |  Parameterized SQL / Transactions
                                     v
@@ -275,7 +277,7 @@ complaint-portal/
 | Post a comment | Own only | Assigned only | All |
 | Assign or reassign staff | No | No | Yes (if not resolved) |
 | Start work, resolve, reopen | No | Assigned only | Yes |
-| Admin dashboard and all complaints | No | No | Yes |
+| Admin dashboard, all complaints, staff management, and settings | No | No | Yes |
 
 ## API Endpoints
 
@@ -294,20 +296,41 @@ Base URL: `http://localhost:5000/api`. Protected routes need the header `Authori
 | `PATCH` | `/complaints/:id/status` | Assigned staff / Admin | `assigned -> in_progress -> resolved`, and reopen |
 | `POST` | `/complaints/:id/comments` | Anyone who can view it | Add a comment |
 | `GET` | `/dashboard` | Authenticated | Role-scoped KPI numbers and chart data |
+| `GET` | `/users?role=staff` | Admin | List staff with open and resolved assignment counts |
+| `POST` | `/users/staff` | Admin | Create a new staff account (bcrypt password, role fixed to `staff`) |
+| `PATCH` | `/users/:id/deactivate` | Admin | Soft-delete staff and return open complaints to `pending` |
+| `PATCH` | `/users/:id/reactivate` | Admin | Restore a deactivated staff account |
+| `GET` | `/locations` | Admin | List all locations with `is_active` and `complaint_count` |
+| `POST` | `/locations` | Admin | Add a new building + area (`409` on duplicate) |
+| `PATCH` | `/locations/:id` | Admin | Rename a location |
+| `PATCH` | `/locations/:id/deactivate` | Admin | Deactivate a location (soft delete) |
+| `PATCH` | `/locations/:id/reactivate` | Admin | Restore a deactivated location |
+| `GET` | `/categories` | Admin | List all categories with `is_active` and `complaint_count` |
+| `POST` | `/categories` | Admin | Add a new category (`409` on duplicate) |
+| `PATCH` | `/categories/:id` | Admin | Rename a category |
+| `PATCH` | `/categories/:id/deactivate` | Admin | Deactivate a category (soft delete) |
+| `PATCH` | `/categories/:id/reactivate` | Admin | Restore a deactivated category |
 | `GET` | `/health` | Public | API and database health check |
 
 ## Adding Staff Accounts
 
-Public registration only creates **residents** (so nobody can sign up as staff or admin). To create a staff member for now:
+Public registration only creates **residents** (so nobody can sign up as staff or admin). Admins manage maintenance staff from the **Staff** tab (`/staff`):
 
-1. Register the person through the normal Register page.
-2. Promote them in PostgreSQL:
+1. Click **Add staff** and enter `full_name`, `email`, optional `phone`, and a password of 8+ characters. The server always assigns `role = 'staff'` and hashes the password with `bcryptjs`.
+2. Click **Remove** to deactivate a staff member (soft delete, preserving audit history). In one transaction, their open complaints return to `pending` with `assigned_to = NULL` and a `status_history` note (`"Unassigned: staff member removed"`). Resolved complaints keep their assignee.
+3. Because `authenticate` checks `is_active` in PostgreSQL on every request, removed staff members lose access immediately even if they hold an unexpired JWT.
+4. Click **Restore** on a dimmed row to reactivate a previously removed staff member.
 
-```sql
-UPDATE users SET role = 'staff' WHERE email = 'person@example.com';
+## Adding Locations & Categories
+
+Admins manage buildings/areas and complaint categories from the **Settings** tab (`/settings`). Items can be added, renamed, removed (soft-deleted via `is_active = FALSE`), or restored. Existing complaints referencing a removed location or category keep it intact for history, while `GET /api/meta` returns only active items so new complaints cannot select removed ones.
+
+To apply the incremental migration on an existing database without erasing data:
+
+```bash
+cd server
+npm run db:migrate:001
 ```
-
-Run it with `psql -U postgres -d complaint_portal` or pgAdmin's Query Tool. An admin "Add staff" screen is planned.
 
 ---
 
@@ -328,7 +351,7 @@ Add images to `docs/screenshots/` and they will show here.
 - [Part 1: Frontend Foundation](docs/VIVA_PART_1.md)
 - [Part 2: Resident Flow and Complaint Details](docs/VIVA_PART_2.md)
 - [Part 3: Staff and Admin Workflows](docs/VIVA_PART_3.md)
-- [Full Project Viva Q&A (25 Questions)](docs/VIVA_FULL_PROJECT.md)
+- [Full Project Viva Q&A (35 Questions)](docs/VIVA_FULL_PROJECT.md)
 
 ## Team Git Workflow
 

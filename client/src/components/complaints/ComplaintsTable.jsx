@@ -66,10 +66,7 @@ export default function ComplaintsTable({
                   sx={{
                     cursor: 'pointer',
                     backgroundColor: isOverdue
-                      ? alpha(
-                          theme.palette.semantic.overdue.main,
-                          theme.palette.mode === 'dark' ? 0.08 : 0.03
-                        )
+                      ? alpha(theme.palette.semantic.overdue.dot, 0.06)
                       : 'inherit',
                   }}
                 >

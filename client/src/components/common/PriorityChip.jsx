@@ -1,40 +1,31 @@
-import { Box, Chip, alpha, useTheme } from '@mui/material';
+import { Box, useTheme } from '@mui/material';
 import { formatPriority } from '../../utils/formatters';
 
-export default function PriorityChip({ priority, size = 'small', showIcon: _showIcon = false }) {
+export default function PriorityChip({ priority }) {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
   const colorSet =
     theme.palette.semantic?.priority?.[priority] || theme.palette.semantic?.priority?.low;
 
   return (
-    <Chip
-      size={size}
-      icon={
-        <Box
-          component="span"
-          sx={{
-            width: 7,
-            height: 7,
-            borderRadius: '50%',
-            bgcolor: colorSet.main,
-            ml: '10px !important',
-            mr: '-4px !important',
-            flexShrink: 0,
-          }}
-        />
-      }
-      label={formatPriority(priority)}
+    <Box
+      component="span"
       sx={{
-        fontWeight: 600,
-        borderRadius: 9999,
-        backgroundColor: isDark ? colorSet.dark : colorSet.light,
-        color: isDark ? colorSet.darkText : colorSet.text,
-        border: `1px solid ${alpha(colorSet.main, isDark ? 0.42 : 0.26)}`,
-        '& .MuiChip-label': {
-          px: 1.25,
-        },
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: 24,
+        px: '10px',
+        borderRadius: '8px',
+        fontSize: '0.75rem',
+        fontWeight: 500,
+        lineHeight: 1,
+        whiteSpace: 'nowrap',
+        backgroundColor: colorSet.bg,
+        border: `1px solid ${colorSet.border}`,
+        color: colorSet.text,
       }}
-    />
+    >
+      {formatPriority(priority)}
+    </Box>
   );
 }

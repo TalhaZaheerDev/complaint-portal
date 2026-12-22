@@ -8,25 +8,21 @@ import {
   Chip,
   CircularProgress,
   Divider,
-  Paper,
   Stack,
   TextField,
   Typography,
-  alpha,
   useTheme,
 } from '@mui/material';
-import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
-import SendRoundedIcon from '@mui/icons-material/SendRounded';
-import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined';
 import { addComplaintComment } from '../../api/complaints';
 import { getErrorMessage } from '../../api/axios';
 import { useAuth } from '../../context/AuthContext';
 import { useNotify } from '../../context/NotificationContext';
 import { formatRelativeTime, formatRole, getInitials } from '../../utils/formatters';
+import { FormField } from '../common';
 
 export default function CommentThread({ complaintId, comments = [], onCommentAdded }) {
   const theme = useTheme();
-  const isDark = theme.palette.mode === 'dark';
+  const { tokens } = theme.palette;
   const { user } = useAuth();
   const notify = useNotify();
 
@@ -41,7 +37,6 @@ export default function CommentThread({ complaintId, comments = [], onCommentAdd
     setSubmitting(true);
     try {
       const data = await addComplaintComment(complaintId, trimmed);
-      // Backend returns { id, body, kind, created_at }; enrich with current user info
       const newComment = {
         ...data.comment,
         full_name: user?.full_name || 'You',
@@ -59,58 +54,60 @@ export default function CommentThread({ complaintId, comments = [], onCommentAdd
 
   return (
     <Card>
-      <CardContent sx={{ p: { xs: 2.25, sm: 3 } }}>
-        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
-          <ForumOutlinedIcon color="primary" fontSize="small" />
-          <Typography variant="h6">Comments ({comments.length})</Typography>
+      <CardContent sx={{ p: { xs: 2, sm: 2.5 } }}>
+        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
+          <Typography variant="h6">Comments</Typography>
+          <Typography variant="caption" sx={{ color: tokens.textMuted, fontVariantNumeric: 'tabular-nums' }}>
+            {comments.length}
+          </Typography>
         </Stack>
 
         {comments.length === 0 ? (
-          <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
-            No comments yet. Add an update or question below.
+          <Typography variant="body2" color="text.secondary" sx={{ py: 1.5 }}>
+            No comments yet.
           </Typography>
         ) : (
-          <Stack spacing={1.75} sx={{ mb: 2.5 }}>
+          <Stack spacing={1.25} sx={{ mb: 2 }}>
             {comments.map((comment) => {
               const isResolution = comment.kind === 'resolution_note';
-              const resolvedColor = theme.palette.semantic.status.resolved;
 
               return (
-                <Paper
+                <Box
                   key={comment.id}
-                  elevation={0}
                   sx={{
-                    p: 2,
-                    borderRadius: 2.5,
-                    border: `1px solid ${
-                      isResolution
-                        ? alpha(resolvedColor.main, isDark ? 0.5 : 0.35)
-                        : theme.palette.divider
-                    }`,
-                    backgroundColor: isResolution
-                      ? isDark
-                        ? alpha(resolvedColor.main, 0.14)
-                        : resolvedColor.light
-                      : alpha(theme.palette.background.default, isDark ? 0.45 : 0.65),
+                    p: 1.75,
+                    borderRadius: '14px',
+                    backgroundColor: tokens.inner,
+                    border: `1px solid ${tokens.border}`,
+                    borderLeft: isResolution
+                      ? `3px solid ${tokens.amberStart}`
+                      : `1px solid ${tokens.border}`,
                   }}
                 >
+                  {isResolution && (
+                    <Typography
+                      variant="overline"
+                      display="block"
+                      sx={{ color: tokens.amberStart, mb: 0.75, lineHeight: 1.2 }}
+                    >
+                      Resolution
+                    </Typography>
+                  )}
                   <Stack direction="row" spacing={1.5} alignItems="flex-start">
                     <Avatar
                       sx={{
-                        width: 34,
-                        height: 34,
-                        fontSize: '0.8rem',
+                        width: 28,
+                        height: 28,
+                        fontSize: '0.7rem',
                         fontWeight: 600,
-                        bgcolor: isResolution
-                          ? resolvedColor.main
-                          : theme.palette.primary.main,
+                        bgcolor: tokens.pillBg,
+                        color: tokens.textPrimary,
+                        border: `1px solid ${
+                          isResolution ? tokens.amberStart : tokens.borderHover
+                        }`,
                       }}
                     >
-                      {isResolution ? (
-                        <CheckCircleOutlineRoundedIcon fontSize="small" />
-                      ) : (
-                        getInitials(comment.full_name)
-                      )}
+                      {getInitials(comment.full_name)}
                     </Avatar>
 
                     <Box sx={{ flex: 1, minWidth: 0 }}>
@@ -120,49 +117,37 @@ export default function CommentThread({ complaintId, comments = [], onCommentAdd
                         alignItems="center"
                         flexWrap="wrap"
                         useFlexGap
-                        sx={{ mb: 0.75 }}
+                        sx={{ mb: 0.5 }}
                       >
-                        <Typography variant="subtitle2" fontWeight={600}>
+                        <Typography variant="body2" fontWeight={500}>
                           {comment.full_name}
                         </Typography>
                         <Chip
                           label={formatRole(comment.role)}
                           size="small"
-                          variant="outlined"
-                          sx={{ height: 20, fontSize: '0.7rem' }}
+                          sx={{
+                            height: 20,
+                            fontSize: '0.7rem',
+                            bgcolor: tokens.pillBg,
+                            color: tokens.textSecondary,
+                            border: `1px solid ${tokens.border}`,
+                          }}
                         />
-                        {isResolution && (
-                          <Chip
-                            icon={
-                              <CheckCircleOutlineRoundedIcon
-                                sx={{ fontSize: '14px !important', color: 'inherit !important' }}
-                              />
-                            }
-                            label="Resolution note"
-                            size="small"
-                            sx={{
-                              height: 22,
-                              fontSize: '0.7rem',
-                              fontWeight: 700,
-                              bgcolor: alpha(resolvedColor.main, isDark ? 0.25 : 0.16),
-                              color: isDark ? '#86efac' : resolvedColor.text,
-                            }}
-                          />
-                        )}
-                        <Typography variant="caption" color="text.secondary" sx={{ ml: 'auto' }}>
+                        <Typography variant="caption" sx={{ color: tokens.textMuted, ml: 'auto' }}>
                           {formatRelativeTime(comment.created_at)}
                         </Typography>
                       </Stack>
 
                       <Typography
                         variant="body2"
+                        color="text.secondary"
                         sx={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}
                       >
                         {comment.body}
                       </Typography>
                     </Box>
                   </Stack>
-                </Paper>
+                </Box>
               );
             })}
           </Stack>
@@ -172,29 +157,26 @@ export default function CommentThread({ complaintId, comments = [], onCommentAdd
 
         <Box component="form" onSubmit={handleSubmit}>
           <Stack spacing={1.5}>
-            <TextField
-              label="Add a comment"
-              placeholder="Write an update or ask a question..."
-              multiline
-              minRows={2}
-              maxRows={5}
-              fullWidth
-              value={body}
-              onChange={(e) => setBody(e.target.value)}
-              disabled={submitting}
-            />
+            <FormField label="Add a comment" htmlFor="complaint-comment-input">
+              <TextField
+                id="complaint-comment-input"
+                placeholder="Write an update..."
+                multiline
+                minRows={2}
+                maxRows={5}
+                fullWidth
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                disabled={submitting}
+              />
+            </FormField>
             <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
               <Button
                 type="submit"
                 variant="contained"
+                size="small"
                 disabled={!body.trim() || submitting}
-                startIcon={
-                  submitting ? (
-                    <CircularProgress size={16} color="inherit" />
-                  ) : (
-                    <SendRoundedIcon />
-                  )
-                }
+                startIcon={submitting ? <CircularProgress size={13} color="inherit" /> : null}
               >
                 {submitting ? 'Posting...' : 'Post comment'}
               </Button>
