@@ -67,12 +67,12 @@ export const DEMO_ACCOUNTS = [
   { role: 'Resident 2', email: 'resident2@portal.test', password: 'Password123!' },
 ];
 
-export const THEME_MODE_KEY = 'portal_theme_mode';
-
 export const PAGE_TITLES = {
   '/my-complaints': 'My Complaints',
   '/complaints/new': 'New Complaint',
   '/assignments': 'My Assignments',
   '/dashboard': 'Dashboard',
-  '/complaints': 'All Complaints',
+  '/complaints': 'Complaints',
+  '/staff': 'Staff',
+  '/settings': 'Settings',
 };

@@ -8,6 +8,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "node --watch src/index.js",
     "db:migrate": "node src/db/migrate.js",
+    "db:migrate:001": "node src/db/runMigration001.js",
     "db:seed": "node src/db/seed.js",
     "db:reset": "npm run db:migrate && npm run db:seed",
     "start": "node src/index.js"

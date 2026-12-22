@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Grid, Stack } from '@mui/material';
-import AddRoundedIcon from '@mui/icons-material/AddRounded';
-import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined';
-import PendingActionsRoundedIcon from '@mui/icons-material/PendingActionsRounded';
-import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded';
-import TaskAltRoundedIcon from '@mui/icons-material/TaskAltRounded';
-import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
-import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
+import { Alert, Box, Button, Stack } from '@mui/material';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getDashboard } from '../../api/dashboard';
 import { getMeta } from '../../api/meta';
@@ -19,14 +12,13 @@ import {
   PageHeader,
   StatCard,
 } from '../../components/common';
-import { ComplaintFilters, ComplaintsList } from '../../components/complaints';
+import { ComplaintFilters, ComplaintPillRows } from '../../components/complaints';
 
 export default function MyComplaintsPage() {
   const navigate = useNavigate();
   const notify = useNotify();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // Keep server-side filter state in URL query string so refresh/back restores it
   const filters = useMemo(
     () => ({
       status: searchParams.get('status') || '',
@@ -67,11 +59,8 @@ export default function MyComplaintsPage() {
 
   const handleFilterChange = (key, value) => {
     const next = new URLSearchParams(searchParams);
-    if (value) {
-      next.set(key, value);
-    } else {
-      next.delete(key);
-    }
+    if (value) next.set(key, value);
+    else next.delete(key);
     setSearchParams(next, { replace: true });
   };
 
@@ -93,64 +82,40 @@ export default function MyComplaintsPage() {
   return (
     <>
       <PageHeader
-        title="My Complaints"
-        subtitle="Track the status and resolution progress of your submitted complaints."
+        overline="Resident"
+        title="Your complaints"
+        subtitle="Track submitted requests and their current status."
         action={
           <Button
             variant="contained"
-            startIcon={<AddRoundedIcon />}
             onClick={() => navigate('/complaints/new')}
             fullWidth
           >
-            New Complaint
+            New complaint
           </Button>
         }
       />
 
-      {/* Summary stat cards */}
       {statsLoading ? (
-        <Stack sx={{ mb: 3 }}>
+        <Stack sx={{ mb: 2.5 }}>
           <LoadingSkeleton variant="card" cards={4} />
         </Stack>
       ) : (
-        <Grid container spacing={2} sx={{ mb: 3 }}>
-          <Grid item xs={6} md={3}>
-            <StatCard
-              icon={AssignmentOutlinedIcon}
-              label="Total"
-              value={stats?.total ?? 0}
-              color="primary"
-              variant="hero"
-            />
-          </Grid>
-          <Grid item xs={6} md={3}>
-            <StatCard
-              icon={PendingActionsRoundedIcon}
-              label="Open"
-              value={stats?.pending ?? 0}
-              color="warning"
-            />
-          </Grid>
-          <Grid item xs={6} md={3}>
-            <StatCard
-              icon={WarningAmberRoundedIcon}
-              label="Overdue"
-              value={stats?.overdue ?? 0}
-              color="error"
-            />
-          </Grid>
-          <Grid item xs={6} md={3}>
-            <StatCard
-              icon={TaskAltRoundedIcon}
-              label="Resolved"
-              value={stats?.resolved ?? 0}
-              color="success"
-            />
-          </Grid>
-        </Grid>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' },
+            gap: '16px',
+            mb: 2.5,
+          }}
+        >
+          <StatCard label="Total" value={stats?.total ?? 0} highlight />
+          <StatCard label="Open" value={stats?.pending ?? 0} />
+          <StatCard label="Overdue" value={stats?.overdue ?? 0} />
+          <StatCard label="Resolved" value={stats?.resolved ?? 0} />
+        </Box>
       )}
 
-      {/* Filter bar */}
       <ComplaintFilters
         filters={filters}
         categories={categories}
@@ -160,7 +125,6 @@ export default function MyComplaintsPage() {
         onClear={handleClearFilters}
       />
 
-      {/* List states: loading, error, empty, data */}
       {loading ? (
         <LoadingSkeleton variant="table" rows={5} />
       ) : error ? (
@@ -170,7 +134,6 @@ export default function MyComplaintsPage() {
             <Button
               color="inherit"
               size="small"
-              startIcon={<RefreshRoundedIcon />}
               onClick={() => {
                 refetch();
                 loadMetaAndStats();
@@ -179,18 +142,16 @@ export default function MyComplaintsPage() {
               Retry
             </Button>
           }
-          sx={{ borderRadius: 2 }}
         >
           {error}
         </Alert>
       ) : visibleComplaints.length === 0 ? (
         <EmptyState
-          icon={InboxOutlinedIcon}
-          title={hasFilters ? 'No matching complaints' : 'No complaints submitted yet'}
+          title={hasFilters ? 'No matching complaints' : 'No complaints yet'}
           description={
             hasFilters
-              ? 'Try adjusting or clearing your filters to see more results.'
-              : 'Report a maintenance issue in your building and track it until it is resolved.'
+              ? 'Clear or adjust filters to see more results.'
+              : 'Submit a maintenance request to start tracking it.'
           }
           action={
             hasFilters ? (
@@ -198,18 +159,14 @@ export default function MyComplaintsPage() {
                 Clear filters
               </Button>
             ) : (
-              <Button
-                variant="contained"
-                startIcon={<AddRoundedIcon />}
-                onClick={() => navigate('/complaints/new')}
-              >
-                Submit your first complaint
+              <Button variant="contained" onClick={() => navigate('/complaints/new')}>
+                New complaint
               </Button>
             )
           }
         />
       ) : (
-        <ComplaintsList complaints={visibleComplaints} showAssignee />
+        <ComplaintPillRows complaints={visibleComplaints} showAssignee />
       )}
     </>
   );

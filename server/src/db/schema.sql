@@ -20,16 +20,18 @@ CREATE TABLE users (
 );
 
 CREATE TABLE locations (
-  id       SERIAL PRIMARY KEY,
-  building VARCHAR(80) NOT NULL,
-  area     VARCHAR(80) NOT NULL,
+  id        SERIAL PRIMARY KEY,
+  building  VARCHAR(80) NOT NULL,
+  area      VARCHAR(80) NOT NULL,
+  is_active BOOLEAN NOT NULL DEFAULT TRUE,
   UNIQUE (building, area)
 );
 
 CREATE TABLE categories (
   id          SERIAL PRIMARY KEY,
   name        VARCHAR(60) NOT NULL UNIQUE,
-  description TEXT
+  description TEXT,
+  is_active   BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE complaints (

@@ -1,23 +1,26 @@
 import { useEffect, useState } from 'react';
 import {
+  Box,
   Button,
   CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
-  FormControl,
-  InputLabel,
   MenuItem,
   Select,
   Typography,
+  useTheme,
 } from '@mui/material';
 import { assignComplaint } from '../../api/complaints';
 import { getErrorMessage } from '../../api/axios';
 import { useNotify } from '../../context/NotificationContext';
+import { FormField } from '../common';
 
 export default function AssignDialog({ open, complaint, staffList = [], onClose, onAssigned }) {
+  const theme = useTheme();
   const notify = useNotify();
+  const { tokens } = theme.palette;
   const [staffId, setStaffId] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -56,25 +59,28 @@ export default function AssignDialog({ open, complaint, staffList = [], onClose,
       aria-labelledby="assign-dialog-title"
     >
       <form onSubmit={handleSubmit}>
-        <DialogTitle id="assign-dialog-title" sx={{ fontWeight: 700 }}>
+        <DialogTitle id="assign-dialog-title" sx={{ fontWeight: 500, pb: 1 }}>
           {isReassign ? 'Reassign complaint' : 'Assign to staff'}
         </DialogTitle>
         <DialogContent>
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-            Select a staff member to handle{' '}
+            Select an active staff member for{' '}
             <strong>#{complaint?.id} {complaint?.title}</strong>.
           </Typography>
-          <FormControl fullWidth required>
-            <InputLabel id="assign-staff-label" htmlFor="assign-staff-select">
-              Staff member
-            </InputLabel>
+          <FormField label="Staff member" htmlFor="assign-staff-select" required>
             <Select
               id="assign-staff-select"
-              labelId="assign-staff-label"
-              label="Staff member"
+              displayEmpty
+              fullWidth
               value={staffId}
               onChange={(e) => setStaffId(e.target.value)}
               disabled={submitting || staffList.length === 0}
+              renderValue={(selected) => {
+                if (!selected) {
+                  return <Box component="span" sx={{ color: tokens.textMuted }}>Select staff member</Box>;
+                }
+                return staffList.find((m) => m.id === selected)?.full_name || '';
+              }}
             >
               {staffList.map((member) => (
                 <MenuItem key={member.id} value={member.id}>
@@ -82,17 +88,17 @@ export default function AssignDialog({ open, complaint, staffList = [], onClose,
                 </MenuItem>
               ))}
             </Select>
-          </FormControl>
+          </FormField>
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2.5 }}>
-          <Button onClick={onClose} color="inherit" disabled={submitting}>
+        <DialogActions sx={{ px: 3, pb: 2.5, gap: 1 }}>
+          <Button onClick={onClose} variant="outlined" disabled={submitting}>
             Cancel
           </Button>
           <Button
             type="submit"
             variant="contained"
             disabled={!staffId || submitting}
-            startIcon={submitting ? <CircularProgress size={16} color="inherit" /> : null}
+            startIcon={submitting ? <CircularProgress size={14} color="inherit" /> : null}
           >
             {submitting ? 'Saving...' : isReassign ? 'Reassign' : 'Assign'}
           </Button>

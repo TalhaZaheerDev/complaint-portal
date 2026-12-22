@@ -1,100 +1,79 @@
-import { Box, Card, CardContent, Stack, Typography, alpha, useTheme } from '@mui/material';
-import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded';
-import ArrowForwardRoundedIcon from '@mui/icons-material/ArrowForwardRounded';
+import { Box, Card, CardContent, Stack, Typography, useTheme } from '@mui/material';
 import { formatDateTime, formatStatus } from '../../utils/formatters';
 
 export default function StatusTimeline({ history = [] }) {
   const theme = useTheme();
+  const { tokens, semantic } = theme.palette;
 
   return (
     <Card>
-      <CardContent sx={{ p: { xs: 2.25, sm: 3 } }}>
-        <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2.5 }}>
-          <HistoryRoundedIcon color="primary" fontSize="small" />
-          <Typography variant="h6">Status History</Typography>
-        </Stack>
+      <CardContent sx={{ p: { xs: 2, sm: 2.5 } }}>
+        <Typography variant="h6" sx={{ mb: 2 }}>
+          Status History
+        </Typography>
 
         {history.length === 0 ? (
           <Typography variant="body2" color="text.secondary">
-            No history entries yet.
+            No history entries.
           </Typography>
         ) : (
           <Stack>
             {history.map((entry, index) => {
               const isLatest = index === history.length - 1;
               const isLast = index === history.length - 1;
-              const statusColor =
-                theme.palette.semantic?.status?.[entry.new_status]?.main ||
-                theme.palette.primary.main;
+              const dotColor = isLatest
+                ? tokens.amberStart
+                : semantic.status[entry.new_status]?.dot || tokens.textMuted;
 
               return (
                 <Box
                   key={`${entry.changed_at}-${index}`}
-                  sx={{ display: 'flex', position: 'relative', pb: isLast ? 0 : 2.5 }}
+                  sx={{ display: 'flex', position: 'relative', pb: isLast ? 0 : 2 }}
                 >
-                  {/* Vertical connecting line */}
                   {!isLast && (
                     <Box
                       sx={{
                         position: 'absolute',
-                        left: 9,
-                        top: 20,
+                        left: 5,
+                        top: 14,
                         bottom: 0,
-                        width: 2,
-                        bgcolor: theme.palette.divider,
+                        width: 1,
+                        bgcolor: tokens.borderHover,
                       }}
                     />
                   )}
 
-                  {/* Timeline dot */}
                   <Box
                     sx={{
-                      width: 20,
-                      height: 20,
+                      width: 11,
+                      height: 11,
                       borderRadius: '50%',
                       flexShrink: 0,
-                      mt: 0.25,
-                      mr: 1.75,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      bgcolor: isLatest ? statusColor : alpha(statusColor, 0.22),
-                      border: `2px solid ${isLatest ? alpha(statusColor, 0.35) : statusColor}`,
-                      boxShadow: isLatest
-                        ? `0 0 0 4px ${alpha(statusColor, 0.16)}`
-                        : 'none',
+                      mt: 0.5,
+                      mr: 1.5,
+                      bgcolor: dotColor,
                     }}
                   />
 
                   <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap" useFlexGap>
-                      {entry.old_status ? (
-                        <>
-                          <Typography variant="body2" color="text.secondary" fontWeight={500}>
-                            {formatStatus(entry.old_status)}
-                          </Typography>
-                          <ArrowForwardRoundedIcon
-                            sx={{ fontSize: 14, color: 'text.secondary' }}
-                          />
-                        </>
-                      ) : null}
-                      <Typography
-                        variant="body2"
-                        fontWeight={isLatest ? 700 : 600}
-                        color={isLatest ? 'text.primary' : 'text.primary'}
-                      >
-                        {formatStatus(entry.new_status)}
-                      </Typography>
-                    </Stack>
+                    <Typography variant="body2" fontWeight={isLatest ? 600 : 500}>
+                      {entry.old_status
+                        ? `${formatStatus(entry.old_status)} → ${formatStatus(entry.new_status)}`
+                        : formatStatus(entry.new_status)}
+                    </Typography>
 
                     {entry.note && (
-                      <Typography variant="body2" color="text.secondary" sx={{ mt: 0.4 }}>
+                      <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.25 }}>
                         {entry.note}
                       </Typography>
                     )}
 
-                    <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.5 }}>
-                      {entry.changed_by} &middot; {formatDateTime(entry.changed_at)}
+                    <Typography
+                      variant="caption"
+                      display="block"
+                      sx={{ color: tokens.textMuted, mt: 0.25, fontVariantNumeric: 'tabular-nums' }}
+                    >
+                      {entry.changed_by} · {formatDateTime(entry.changed_at)}
                     </Typography>
                   </Box>
                 </Box>

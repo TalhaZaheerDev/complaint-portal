@@ -92,3 +92,43 @@ MUI breakpoints (`xs`, `sm`, `md`, `lg`) adapt the grid layouts, the `Sidebar` s
 
 **25. Why is `client/.env.example` committed while `.env` is ignored in Git?**  
 `.env` stores environment-specific configuration and secrets (like `DATABASE_URL` and `JWT_SECRET`), so committing it is a security risk. `.env.example` safely documents the required variable names for anyone cloning the repository.
+
+---
+
+## Design System & Staff Management
+
+The frontend uses a **dark-only editorial design system** defined once in `client/src/theme/theme.js` (`#0A0A0C` canvas, `#16181D → #0F1115` glassy cards with 1px hairline borders, warm amber `#F7C04A → #D98A0B` primary accent, steel `#A9B8D6 → #7F92B8` secondary actions, `Manrope` headings + `DM Sans` body text, and zero decorative icons). Staff management is implemented via `/api/users` with soft deletes, transactional complaint unassignment, and per-request `is_active` verification.
+
+**26. Why do we deactivate staff (`is_active = false`) instead of running `DELETE FROM users`?**  
+`status_history` and `comments` reference `users.id` via foreign keys. Hard-deleting a staff member would either fail with a foreign-key violation or destroy the complaint audit trail. Soft deletion preserves history and allows restoring the account later.
+
+**27. Why must deactivating a staff member happen inside a single PostgreSQL transaction?**  
+Deactivation performs multiple writes: setting `is_active = false`, setting `assigned_to = NULL` and `status = 'pending'` on every open complaint, and inserting a `status_history` row for each. A transaction ensures either all changes commit together or none do if an error occurs.
+
+**28. Why does the `authenticate` middleware query `is_active` in PostgreSQL on every request even though JWTs are stateless?**  
+A signed JWT remains cryptographically valid until it expires (`1d`). Without checking the database, a removed staff member could keep calling the API until their token expired. Checking `is_active` (and current `role`) revokes access immediately.
+
+**29. What happens to a removed staff member's resolved complaints vs. open complaints?**  
+Open (unresolved) complaints are automatically returned to `pending` with `assigned_to = NULL` and a history note so an admin can reassign them. Resolved complaints keep their original `assigned_to` value so historical accountability stays intact.
+
+**30. Why did we remove the light theme and switch to a single dark-only design token file?**  
+A focused dark-only palette keeps contrast predictable across cards, charts, inputs, and dot-pills, eliminates theme-switching edge cases, and centralizes all colors, radii, spacing, and typography inside `theme/theme.js`.
+
+**31. Why are `Peak: <category>` and the dashed average line calculated on the frontend from `byCategory`?**  
+The API already returns `{ name, count }` per category. Computing the max entry and arithmetic mean directly from that array avoids redundant backend queries while keeping chart annotations reactive.
+
+---
+
+## Reference Data & Migrations
+
+**32. Why is reference data (locations and categories) admin-owned rather than hardcoded or user-entered?**  
+Allowing residents to type free-text buildings or categories creates typos and duplicates (`"Block A"` vs. `"block-a"`), which breaks filtering and dashboard charts. Admin-owned reference tables keep data clean, normalized, and consistent.
+
+**33. Why do we deactivate locations and categories instead of hard-deleting them?**  
+`complaints` references `locations(id)` and `categories(id)` with `ON DELETE RESTRICT`. Hard-deleting an entry used by past complaints would either fail or corrupt historical records. Setting `is_active = FALSE` hides it from new submissions while keeping old complaints readable.
+
+**34. Why did we write an incremental migration (`001_location_category_active.sql`) instead of running `npm run db:reset`?**  
+`db:reset` drops and recreates all tables, erasing live user data. An incremental `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` migration safely upgrades an existing database in place while keeping `schema.sql` updated for fresh installs.
+
+**35. Why does `GET /api/meta` filter `WHERE is_active = TRUE`?**  
+`/meta` feeds the dropdowns for creating new complaints. Filtering out inactive rows ensures residents can only select valid, currently active buildings, areas, and categories, while existing complaints join directly on IDs so historical labels still display normally.

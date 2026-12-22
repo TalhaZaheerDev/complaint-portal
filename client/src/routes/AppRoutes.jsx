@@ -11,9 +11,11 @@ import NewComplaintPage from '../pages/resident/NewComplaintPage';
 import AssignmentsPage from '../pages/staff/AssignmentsPage';
 import DashboardPage from '../pages/admin/DashboardPage';
 import AllComplaintsPage from '../pages/admin/AllComplaintsPage';
+import StaffPage from '../pages/admin/StaffPage';
+import SettingsPage from '../pages/admin/SettingsPage';
+import ComplaintDetailPage from '../pages/shared/ComplaintDetailPage';
 import ForbiddenPage from '../pages/shared/ForbiddenPage';
 import NotFoundPage from '../pages/shared/NotFoundPage';
-import ComplaintDetailPage from '../pages/shared/ComplaintDetailPage';
 
 function HomeRedirect() {
   const { user, isAuthenticated, loading } = useAuth();
@@ -23,12 +25,12 @@ function HomeRedirect() {
 }
 
 function getDocumentTitle(pathname) {
-  if (PAGE_TITLES[pathname]) return `${PAGE_TITLES[pathname]} · MaintainHub`;
-  if (pathname === '/login') return 'Sign in · MaintainHub';
-  if (pathname === '/register') return 'Create Account · MaintainHub';
-  if (pathname === '/403') return 'Access Denied · MaintainHub';
-  if (/^\/complaints\/\d+$/.test(pathname)) return 'Complaint Details · MaintainHub';
-  return 'MaintainHub · Residential Complaint Portal';
+  if (PAGE_TITLES[pathname]) return `${PAGE_TITLES[pathname]} — MaintainHub`;
+  if (pathname === '/login') return 'Sign in — MaintainHub';
+  if (pathname === '/register') return 'Create Account — MaintainHub';
+  if (pathname === '/403') return 'Access Denied — MaintainHub';
+  if (/^\/complaints\/\d+$/.test(pathname)) return 'Complaint Details — MaintainHub';
+  return 'MaintainHub';
 }
 
 export default function AppRoutes() {
@@ -40,15 +42,13 @@ export default function AppRoutes() {
 
   return (
     <Routes>
-      {/* Public routes */}
       <Route path="/" element={<HomeRedirect />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
 
-      {/* Authenticated routes inside the AppShell */}
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
-          {/* Resident routes */}
+          {/* Resident */}
           <Route
             path="/my-complaints"
             element={
@@ -66,7 +66,7 @@ export default function AppRoutes() {
             }
           />
 
-          {/* Staff routes */}
+          {/* Staff */}
           <Route
             path="/assignments"
             element={
@@ -76,7 +76,7 @@ export default function AppRoutes() {
             }
           />
 
-          {/* Admin routes */}
+          {/* Admin */}
           <Route
             path="/dashboard"
             element={
@@ -93,8 +93,24 @@ export default function AppRoutes() {
               </ProtectedRoute>
             }
           />
+          <Route
+            path="/staff"
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
+                <StaffPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute allowedRoles={[ROLES.ADMIN]}>
+                <SettingsPage />
+              </ProtectedRoute>
+            }
+          />
 
-          {/* Shared detail route (API scopes access by role/ownership) */}
+          {/* Shared detail view */}
           <Route path="/complaints/:id" element={<ComplaintDetailPage />} />
 
           <Route path="/403" element={<ForbiddenPage />} />

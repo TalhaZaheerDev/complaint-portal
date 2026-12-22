@@ -3,19 +3,11 @@ import {
   Alert,
   Button,
   Chip,
-  IconButton,
-  ListItemIcon,
   Menu,
   MenuItem,
   Stack,
   TablePagination,
-  Tooltip,
 } from '@mui/material';
-import MoreVertRoundedIcon from '@mui/icons-material/MoreVertRounded';
-import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
-import PersonAddAlt1RoundedIcon from '@mui/icons-material/PersonAddAlt1Rounded';
-import InboxOutlinedIcon from '@mui/icons-material/InboxOutlined';
-import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getMeta } from '../../api/meta';
 import { getErrorMessage } from '../../api/axios';
@@ -29,7 +21,7 @@ import {
 import {
   AssignDialog,
   ComplaintFilters,
-  ComplaintsList,
+  ComplaintsTable,
 } from '../../components/complaints';
 
 export default function AllComplaintsPage() {
@@ -53,12 +45,8 @@ export default function AllComplaintsPage() {
   );
   const [categories, setCategories] = useState([]);
   const [staffList, setStaffList] = useState([]);
-
-  // Pagination state
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-
-  // Row action menu + assign dialog state
   const [menuAnchor, setMenuAnchor] = useState(null);
   const [menuComplaint, setMenuComplaint] = useState(null);
   const [assignTarget, setAssignTarget] = useState(null);
@@ -83,7 +71,6 @@ export default function AllComplaintsPage() {
     if (error) notify.error(error);
   }, [error, notify]);
 
-  // Reset pagination whenever filters change
   useEffect(() => {
     setPage(0);
   }, [filters, searchQuery, unassignedOnly]);
@@ -148,8 +135,9 @@ export default function AllComplaintsPage() {
   return (
     <>
       <PageHeader
-        title="All Complaints"
-        subtitle="Filter, inspect, and assign complaints across all buildings."
+        overline="Admin"
+        title="Complaints"
+        subtitle="Filter, review, and assign complaints across all buildings."
       />
 
       <ComplaintFilters
@@ -161,13 +149,12 @@ export default function AllComplaintsPage() {
         onClear={handleClearFilters}
       />
 
-      {/* Quick filter bar */}
       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
         <Chip
           label="Unassigned only"
           clickable
-          color={unassignedOnly ? 'primary' : 'default'}
           variant={unassignedOnly ? 'filled' : 'outlined'}
+          color={unassignedOnly ? 'primary' : 'default'}
           onClick={toggleUnassigned}
         />
       </Stack>
@@ -178,12 +165,7 @@ export default function AllComplaintsPage() {
         <Alert
           severity="error"
           action={
-            <Button
-              color="inherit"
-              size="small"
-              startIcon={<RefreshRoundedIcon />}
-              onClick={refetch}
-            >
+            <Button color="inherit" size="small" onClick={refetch}>
               Retry
             </Button>
           }
@@ -192,12 +174,11 @@ export default function AllComplaintsPage() {
         </Alert>
       ) : filteredComplaints.length === 0 ? (
         <EmptyState
-          icon={InboxOutlinedIcon}
-          title={hasFilters ? 'No matching complaints' : 'No complaints in the system yet'}
+          title={hasFilters ? 'No matching complaints' : 'No complaints found'}
           description={
             hasFilters
-              ? 'Try clearing or adjusting your active filters.'
-              : 'Resident complaints will appear here as soon as they are submitted.'
+              ? 'Clear or adjust filters to see more results.'
+              : 'Submitted complaints will appear here.'
           }
           action={
             hasFilters ? (
@@ -208,19 +189,17 @@ export default function AllComplaintsPage() {
           }
         />
       ) : (
-        <ComplaintsList
+        <ComplaintsTable
           complaints={paginatedComplaints}
           showAssignee
           renderActions={(complaint) => (
-            <Tooltip title="Row actions">
-              <IconButton
-                size="small"
-                aria-label={`Actions for complaint #${complaint.id}`}
-                onClick={(e) => openMenu(e, complaint)}
-              >
-                <MoreVertRoundedIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
+            <Button
+              size="small"
+              variant="outlined"
+              onClick={(e) => openMenu(e, complaint)}
+            >
+              Actions
+            </Button>
           )}
           footer={
             <TablePagination
@@ -239,12 +218,7 @@ export default function AllComplaintsPage() {
         />
       )}
 
-      {/* Row action menu */}
-      <Menu
-        anchorEl={menuAnchor}
-        open={Boolean(menuAnchor)}
-        onClose={closeMenu}
-      >
+      <Menu anchorEl={menuAnchor} open={Boolean(menuAnchor)} onClose={closeMenu}>
         <MenuItem
           onClick={() => {
             const targetId = menuComplaint?.id;
@@ -252,9 +226,6 @@ export default function AllComplaintsPage() {
             if (targetId) navigate(`/complaints/${targetId}`);
           }}
         >
-          <ListItemIcon>
-            <VisibilityOutlinedIcon fontSize="small" />
-          </ListItemIcon>
           View details
         </MenuItem>
         {menuComplaint && menuComplaint.status !== 'resolved' && (
@@ -265,9 +236,6 @@ export default function AllComplaintsPage() {
               setAssignTarget(target);
             }}
           >
-            <ListItemIcon>
-              <PersonAddAlt1RoundedIcon fontSize="small" />
-            </ListItemIcon>
             {menuComplaint.assigned_to ? 'Reassign' : 'Assign'}
           </MenuItem>
         )}

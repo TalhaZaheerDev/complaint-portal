@@ -8,6 +8,9 @@ import authRoutes from './routes/auth.js';
 import metaRoutes from './routes/meta.js';
 import complaintRoutes from './routes/complaints.js';
 import dashboardRoutes from './routes/dashboard.js';
+import userRoutes from './routes/users.js';
+import locationRoutes from './routes/locations.js';
+import categoryRoutes from './routes/categories.js';
 
 const app = express();
 
@@ -19,6 +22,9 @@ app.use('/api/auth', authRoutes);
 app.use('/api/meta', metaRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/locations', locationRoutes);
+app.use('/api/categories', categoryRoutes);
 
 app.get('/api/health', async (_req, res, next) => {
   try {

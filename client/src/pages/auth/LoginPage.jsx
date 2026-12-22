@@ -8,19 +8,18 @@ import {
   Stack,
   TextField,
   Typography,
-  useTheme,
 } from '@mui/material';
 import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useNotify } from '../../context/NotificationContext';
 import { getErrorMessage } from '../../api/axios';
 import { ROLE_HOME_ROUTES } from '../../utils/constants';
-import AuthLayout, { authLabelSx, getAuthInputSx } from './components/AuthLayout';
+import { FormField } from '../../components/common';
+import AuthLayout from './components/AuthLayout';
 import PasswordField from './components/PasswordField';
 import DemoAccounts from './components/DemoAccounts';
 
 export default function LoginPage() {
-  const theme = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
@@ -54,7 +53,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const user = await login({ email: email.trim(), password });
-      notify.success(`Welcome back, ${user.full_name}!`);
+      notify.success(`Signed in as ${user.full_name}.`);
       const destination =
         location.state?.from?.pathname || ROLE_HOME_ROUTES[user.role] || '/';
       navigate(destination, { replace: true });
@@ -76,30 +75,18 @@ export default function LoginPage() {
 
   return (
     <AuthLayout maxWidth={400}>
-      <Box sx={{ mb: 3.5 }}>
-        <Typography
-          component="h1"
-          sx={{
-            fontSize: '1.6rem',
-            fontWeight: 600,
-            letterSpacing: '-0.02em',
-            color: 'text.primary',
-            mb: 0.75,
-          }}
-        >
-          Welcome back
+      <Box sx={{ mb: 2.5 }}>
+        <Typography variant="h5" component="h1" sx={{ fontWeight: 300, mb: 0.5 }}>
+          Sign in
         </Typography>
         <Typography variant="body2" color="text.secondary">
-          Sign in with your account to view and manage requests.
+          Enter your credentials to continue.
         </Typography>
       </Box>
 
       <Box component="form" onSubmit={handleSubmit} noValidate>
-        <Stack spacing={2.5}>
-          <Box>
-            <Typography component="label" htmlFor="login-email" sx={authLabelSx}>
-              Email address
-            </Typography>
+        <Stack spacing={2}>
+          <FormField label="Email address" htmlFor="login-email" required>
             <TextField
               id="login-email"
               name="email"
@@ -107,7 +94,6 @@ export default function LoginPage() {
               autoComplete="email"
               autoFocus
               fullWidth
-              required
               placeholder="you@example.com"
               value={email}
               onChange={(e) => {
@@ -118,16 +104,15 @@ export default function LoginPage() {
               error={Boolean(errors.email)}
               helperText={errors.email}
               disabled={submitting}
-              sx={getAuthInputSx(theme)}
             />
-          </Box>
+          </FormField>
 
           <PasswordField
             id="login-password"
             label="Password"
             name="password"
             autoComplete="current-password"
-            placeholder="Enter your password"
+            placeholder="Enter password"
             value={password}
             onChange={(e) => {
               setPassword(e.target.value);
@@ -138,45 +123,24 @@ export default function LoginPage() {
             disabled={submitting}
           />
 
-          {apiError && (
-            <Alert
-              severity="error"
-              sx={{
-                borderRadius: '10px',
-              }}
-            >
-              {apiError}
-            </Alert>
-          )}
+          {apiError && <Alert severity="error">{apiError}</Alert>}
 
           <Button
             type="submit"
             variant="contained"
             fullWidth
             disabled={submitting}
-            disableElevation
-            startIcon={
-              submitting ? <CircularProgress size={16} color="inherit" /> : null
-            }
-            sx={{
-              height: 44,
-              fontSize: '0.9375rem',
-              fontWeight: 600,
-            }}
+            startIcon={submitting ? <CircularProgress size={14} color="inherit" /> : null}
+            sx={{ height: 44, mt: 0.5 }}
           >
             {submitting ? 'Signing in...' : 'Sign in'}
           </Button>
         </Stack>
       </Box>
 
-      <Typography variant="body2" color="text.secondary" align="center" sx={{ mt: 3 }}>
-        Don&apos;t have an account?{' '}
-        <Link
-          component={RouterLink}
-          to="/register"
-          underline="hover"
-          sx={{ fontWeight: 500, color: 'primary.main' }}
-        >
+      <Typography variant="body2" color="text.secondary" align="center" sx={{ mt: 2.5 }}>
+        No account?{' '}
+        <Link component={RouterLink} to="/register" underline="hover" color="primary.main">
           Create one
         </Link>
       </Typography>
