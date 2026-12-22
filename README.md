@@ -4,8 +4,6 @@ A full-stack **PERN** (PostgreSQL, Express, React, Node.js) web application that
 
 Built for **Web Engineering | BSCS Bridging (Evening) | Group 3**.
 
-**Live demo:** _add your Vercel link here after deployment_
-
 ## Group Members
 
 - Awais Ahmad
