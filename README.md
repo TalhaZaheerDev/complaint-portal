@@ -1,221 +1,267 @@
-# Residential Complaint & Maintenance Portal (MaintainHub)
+# MaintainHub
 
-A full-stack **PERN** (PostgreSQL, Express, React, Node.js) web application that manages residential maintenance complaints from submission to resolution, with role-based workflows, SLA deadlines, overdue alerts, an audit trail, and analytics.
+**Residential Complaint and Maintenance Portal**
 
-Built for **Web Engineering | BSCS Bridging (Evening) | Group 3**.
+MaintainHub is a full-stack PERN application that tracks residential maintenance complaints from submission to resolution. It provides role-based workflows, SLA deadlines, overdue tracking, a complete audit trail and an analytics dashboard.
 
-## Group Members
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-14%2B-4169E1?logo=postgresql&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Node.js](https://img.shields.io/badge/Node.js-18%2B-5FA04E?logo=nodedotjs&logoColor=white)
 
-- Awais Ahmad
-- Jasim Younis
-- Talha Zaheer Malik
-- Hussnain Ahmad
+## Table of Contents
 
----
+- [Overview](#overview)
+- [Features](#features)
+- [Complaint Workflow](#complaint-workflow)
+- [Architecture](#architecture)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+- [Demo Accounts](#demo-accounts)
+- [Roles and Permissions](#roles-and-permissions)
+- [API Reference](#api-reference)
+- [Project Structure](#project-structure)
+- [Scripts](#scripts)
+- [Limitations](#limitations)
+- [Team](#team)
+
+## Overview
+
+Maintenance problems in residential buildings are often reported by phone or message, where they are easily lost and hard to follow up. MaintainHub gives residents, maintenance staff and administrators one place to record, assign, track and resolve every complaint.
 
 ## Features
 
-- **Three role-based portals:** Resident, Maintenance Staff, and Admin
-- **Authentication & security:** JWT bearer tokens, `bcryptjs` password hashing, live `is_active` check on every request, startup environment validation, and IP-based rate limiting on login and registration
-- **Complaint lifecycle with a strict state machine:**
-  - Resident submits a complaint (`pending`) and the server calculates the SLA deadline automatically: **Urgent 24h, High 48h, Medium 5 days, Low 10 days**
-  - Admin assigns or reassigns an unresolved complaint to an active staff member (`assigned`)
-  - Assigned staff or admin starts work (`in_progress`)
-  - Assigned staff or admin resolves it with a **required resolution note (10+ characters)** (`resolved`)
-  - Resolved complaints can be reopened (`resolved -> in_progress`)
-- **Comments and audit timeline:** discussion thread with highlighted resolution notes plus a complete status history showing who changed what and when
-- **Filtering:** dropdown filters (`status`, `priority`, `category_id`), `overdue` toggle, and admin `unassigned` chip are stored in the URL query string so they survive a page refresh. Title search filters the loaded list client-side and resets on refresh
-- **Admin analytics dashboard:** KPI cards, complaints-by-category bar chart with peak highlight and average line, unresolved-by-priority donut chart, and an overdue "Needs attention" list with one-click assignment
-- **Admin management:** add, deactivate (soft-delete), and restore staff accounts, buildings/areas, and complaint categories
-- **Dark-only editorial UI:** custom Material UI v6 dark theme (`#0A0A0C` canvas, amber & steel accents, bundled Manrope & DM Sans fonts)
+**Residents**
+
+- Register, then submit complaints with a category, location and priority
+- Follow the status, deadline and history of their own complaints
+- Comment on their complaints
+
+**Maintenance staff**
+
+- See assigned complaints, with overdue and urgent items first
+- Start work, resolve with a resolution note, and reopen
+- Comment on assigned complaints
+
+**Administrators**
+
+- Monitor KPIs, category and priority charts, and overdue complaints
+- Assign and reassign complaints to active staff
+- Manage staff accounts, locations and categories (deactivate and restore instead of delete)
+
+**Across the application**
+
+- Automatic SLA deadline based on priority
+- Status history showing who changed what and when
+- Filtering by status, priority, category and overdue state, plus title search
+- Responsive, dark-themed interface
+
+## Complaint Workflow
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending: Resident submits
+    Pending --> Assigned: Admin assigns
+    Assigned --> InProgress: Staff or admin starts work
+    InProgress --> Resolved: Resolution note (10+ characters)
+    Resolved --> InProgress: Reopen
+    Assigned --> Pending: Staff member removed
+    InProgress --> Pending: Staff member removed
+    state "In Progress" as InProgress
+```
+
+| Priority | Resolution target |
+| --- | --- |
+| Urgent | 24 hours |
+| High | 48 hours |
+| Medium | 5 days |
+| Low | 10 days |
+
+A complaint is **overdue** when it is unresolved and past its deadline. This is calculated at query time, not stored.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["React SPA<br/>(Vite, port 5173)"] -->|"HTTP / JSON + JWT"| B["Express REST API<br/>(port 5000)"]
+    B -->|"Parameterized SQL"| C[("PostgreSQL")]
+```
+
+**Security**
+
+- Passwords hashed with `bcryptjs`
+- JWT authentication with a one-day expiry
+- Account status checked in the database on every authenticated request
+- Role-based authorization enforced on the server
+- Rate limiting on login and registration (10 attempts per 15 minutes per IP)
+- `helmet` security headers and CORS restricted to the configured client
+- Server startup stops if `DATABASE_URL` or `JWT_SECRET` is missing
+
+**Data integrity**
+
+- Enums, foreign keys and `CHECK` constraints reject invalid states
+- Transactions with row locking protect assignment and status changes
 
 ## Tech Stack
 
 | Layer | Technologies |
 | --- | --- |
-| Frontend | React 18, Vite 6, Material UI v6, React Router v6, Axios, Recharts, dayjs |
+| Frontend | React 18, Vite 6, Material UI 6, React Router 6, Axios, Recharts, dayjs |
 | Backend | Node.js (ES Modules), Express 5, `pg`, `jsonwebtoken`, `bcryptjs`, `express-rate-limit`, `helmet`, `cors`, `morgan`, `dotenv` |
-| Database | PostgreSQL with custom ENUMs, CHECK constraints, partial index, trigger, transactions, and a stats view |
+| Database | PostgreSQL |
 
----
+## Getting Started
 
-## Screenshots
+**Prerequisites:** Node.js 18+, PostgreSQL 14+ and Git.
 
-| Login | Resident complaints |
-| --- | --- |
-| ![Login](docs/screenshots/login.png) | ![Resident](docs/screenshots/resident.png) |
+For detailed instructions, including Windows commands and troubleshooting, see the **[Setup Guide](SETUP_GUIDE.md)**.
 
-| Complaint detail | Admin dashboard |
-| --- | --- |
-| ![Detail](docs/screenshots/detail.png) | ![Dashboard](docs/screenshots/admin-dashboard.png) |
+```bash
+# 1. Clone the repository
+git clone https://github.com/TalhaZaheerDev/complaint-portal.git
+cd complaint-portal
 
----
+# 2. Create the database
+createdb -U postgres complaint_portal
 
-## Quick Start
+# 3. Start the backend
+cd server
+cp .env.example .env      # set DATABASE_URL and JWT_SECRET
+npm install
+npm run db:reset          # creates tables and demo data (erases existing data)
+npm run dev
+```
 
-For a complete beginner walkthrough, see [SETUP_GUIDE.md](SETUP_GUIDE.md).
+In a second terminal, from the project root:
 
-1. **Create the PostgreSQL database:**
-   ```bash
-   createdb -U postgres complaint_portal
-   ```
-2. **Configure and start the backend:**
-   ```bash
-   cd server
-   cp .env.example .env   # edit DATABASE_URL and JWT_SECRET
-   npm install
-   npm run db:reset
-   npm run dev
-   ```
-3. **Configure and start the frontend (in a second terminal):**
-   ```bash
-   cd client
-   cp .env.example .env   # defaults to http://localhost:5000/api
-   npm install
-   npm run dev
-   ```
-4. **Open** `http://localhost:5173` and sign in with a demo account below.
+```bash
+# 4. Start the frontend
+cd client
+cp .env.example .env
+npm install
+npm run dev
+```
 
-> On Windows PowerShell, if `npm` is blocked by execution policy, use `npm.cmd` instead.
-
----
+Open [http://localhost:5173](http://localhost:5173).
 
 ## Demo Accounts
 
-All seeded demo accounts use the password **`Password123!`**. The login page also provides quick-fill buttons for Resident, Staff, and Admin.
+All seeded accounts use the password `Password123!`. These are for local development only.
 
-| Role | Email | Landing Route |
-| --- | --- | --- |
-| Admin | `admin@portal.test` | `/dashboard` |
-| Staff 1 | `staff1@portal.test` | `/assignments` |
-| Staff 2 | `staff2@portal.test` | `/assignments` |
-| Resident 1 | `resident1@portal.test` | `/my-complaints` |
-| Resident 2 | `resident2@portal.test` | `/my-complaints` |
-
----
-
-## Troubleshooting
-
-| Problem | Cause & Fix |
+| Role | Email |
 | --- | --- |
-| `Missing required environment variable(s): DATABASE_URL, JWT_SECRET` | `server/.env` is missing or incomplete. Copy `server/.env.example` to `server/.env` and fill in values. |
-| `password authentication failed for user "postgres"` | Wrong password in `DATABASE_URL`. URL-encode special characters (`@` → `%40`, `#` → `%23`). |
-| `database "complaint_portal" does not exist` | Run `createdb -U postgres complaint_portal` or create it in pgAdmin. |
-| `connect ECONNREFUSED 127.0.0.1:5432` | PostgreSQL service is not running. Start it from Services (Windows) or `brew services start postgresql` (macOS). |
-| CORS error in browser console | `CLIENT_ORIGIN` in `server/.env` must exactly match `http://localhost:5173`. Restart the server after editing. |
-| `Too many authentication attempts` (HTTP 429) | Login/register rate limit is 10 requests per 15 minutes per IP. Wait 15 minutes or restart the dev server. |
-| Demo data looks wrong | Run `npm run db:reset` in `server/`. **This erases all data.** |
+| Admin | `admin@portal.test` |
+| Staff | `staff1@portal.test`, `staff2@portal.test` |
+| Resident | `resident1@portal.test`, `resident2@portal.test` |
 
----
+## Roles and Permissions
+
+| Action | Resident | Staff | Admin |
+| --- | :---: | :---: | :---: |
+| Self-register | Yes | No | No |
+| Submit a complaint | Yes | No | No |
+| View complaints | Own | Assigned | All |
+| Comment | Own | Assigned | All |
+| Assign or reassign (unresolved only) | No | No | Yes |
+| Start work, resolve, reopen | No | Assigned | All |
+| Admin dashboard | No | No | Yes |
+| Manage staff, locations and categories | No | No | Yes |
+
+## API Reference
+
+Base URL: `http://localhost:5000/api`
+
+Protected routes require the header `Authorization: Bearer <token>`.
+
+### Authentication and general
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/health` | Public | API and database health check |
+| `POST` | `/auth/register` | Public | Register a resident account |
+| `POST` | `/auth/login` | Public | Log in and receive a token |
+| `GET` | `/auth/me` | Authenticated | Current user profile |
+| `GET` | `/meta` | Authenticated | Active categories and locations; staff list for admins |
+| `GET` | `/dashboard` | Authenticated | Role-scoped statistics and chart data |
+
+### Complaints
+
+| Method | Endpoint | Access | Description |
+| --- | --- | --- | --- |
+| `GET` | `/complaints` | Authenticated | Role-scoped list; filters: `status`, `priority`, `category_id`, `overdue` |
+| `POST` | `/complaints` | Resident | Create a complaint |
+| `GET` | `/complaints/:id` | Owner, assignee, admin | Details, comments and history |
+| `PATCH` | `/complaints/:id/assign` | Admin | Assign or reassign |
+| `PATCH` | `/complaints/:id/status` | Assignee, admin | Change status |
+| `POST` | `/complaints/:id/comments` | Owner, assignee, admin | Add a comment |
+
+### Administration (admin only)
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `GET` | `/users?role=staff` | List staff with workload counts |
+| `POST` | `/users/staff` | Create a staff account |
+| `PATCH` | `/users/:id/deactivate` | Deactivate staff and release open complaints |
+| `PATCH` | `/users/:id/reactivate` | Restore a staff account |
+| `GET`, `POST` | `/locations` | List or add locations |
+| `PATCH` | `/locations/:id` | Rename a location |
+| `PATCH` | `/locations/:id/deactivate`, `/locations/:id/reactivate` | Deactivate or restore a location |
+| `GET`, `POST` | `/categories` | List or add categories |
+| `PATCH` | `/categories/:id` | Rename a category |
+| `PATCH` | `/categories/:id/deactivate`, `/categories/:id/reactivate` | Deactivate or restore a category |
 
 ## Project Structure
 
 ```text
 complaint-portal/
-├── .gitignore
-├── README.md
+├── client/                  React single-page application
+│   └── src/
+│       ├── api/             Axios instance and API modules
+│       ├── components/      admin, common, complaints, layout
+│       ├── context/         Authentication and notifications
+│       ├── hooks/           Complaint data hooks
+│       ├── pages/           auth, resident, staff, admin, shared
+│       ├── routes/          Route definitions and protection
+│       ├── theme/           Material UI theme
+│       └── utils/           Constants and formatters
+├── server/                  Express REST API
+│   └── src/
+│       ├── config/          Database connection
+│       ├── db/              Schema, migrations and seed data
+│       ├── middleware/      Authentication and authorization
+│       ├── routes/          API route handlers
+│       └── utils/           SLA calculation
 ├── SETUP_GUIDE.md
-├── server/
-│   ├── .env.example
-│   ├── package.json
-│   └── src/
-│       ├── index.js               # Express app, env validation, middleware, routes
-│       ├── config/db.js           # PostgreSQL pool + withTransaction helper
-│       ├── db/
-│       │   ├── schema.sql         # Complete schema (includes is_active on all soft-deleted tables)
-│       │   ├── migrate.js         # Recreates schema from schema.sql
-│       │   ├── seed.js            # Inserts demo users, categories, locations, complaints
-│       │   └── migrations/        # Incremental SQL migration scripts
-│       ├── middleware/auth.js     # JWT authenticate (live is_active check) + authorize
-│       ├── routes/                # auth, meta, complaints, dashboard, users, locations, categories
-│       └── utils/sla.js           # SLA hours & due-date calculation
-├── client/
-│   ├── .env.example
-│   ├── index.html
-│   ├── package.json
-│   ├── vite.config.js
-│   └── src/
-│       ├── main.jsx               # React 18 mount + @fontsource fonts
-│       ├── App.jsx                # ThemeProvider, NotificationProvider, AuthProvider, BrowserRouter
-│       ├── api/                   # Axios instance & domain API modules
-│       ├── components/
-│       │   ├── admin/             # AddStaffDialog, CategoryDialog, LocationDialog
-│       │   ├── common/            # Reusable chips, headers, stat cards, dialogs, skeletons
-│       │   ├── complaints/        # Filters, pill rows, table, dialogs, comments, timeline
-│       │   └── layout/            # AppShell, TopNav
-│       ├── context/               # AuthContext, NotificationContext
-│       ├── hooks/                 # useComplaints, useComplaint
-│       ├── pages/                 # auth/, resident/, staff/, admin/, shared/
-│       ├── routes/                # AppRoutes, ProtectedRoute
-│       ├── theme/theme.js         # Dark-only MUI design tokens & overrides
-│       └── utils/                 # constants, formatters
-└── docs/
-    └── screenshots/
+└── README.md
 ```
 
----
+## Scripts
 
-## Role Permissions Matrix
+| Location | Command | Description |
+| --- | --- | --- |
+| `server/` | `npm run dev` | Start the API with auto-restart |
+| `server/` | `npm start` | Start the API |
+| `server/` | `npm run db:migrate` | Drop and recreate all tables (**erases data**) |
+| `server/` | `npm run db:migrate:001` | Upgrade an older database without erasing data |
+| `server/` | `npm run db:seed` | Insert demo data into empty tables |
+| `server/` | `npm run db:reset` | Migrate, then seed (**erases data**) |
+| `client/` | `npm run dev` | Start the development server |
+| `client/` | `npm run build` | Create a production build |
+| `client/` | `npm run preview` | Preview the production build |
 
-| Action | Resident | Staff | Admin |
-| --- | :---: | :---: | :---: |
-| Register an account | Yes (resident only) | - | - |
-| Submit a complaint | Yes | No | No |
-| View complaint list & details | Own only | Assigned only | All |
-| Post a comment | Own only | Assigned only | All |
-| Assign or reassign staff | No | No | Yes (unresolved only) |
-| Start work, resolve, reopen | No | Assigned only | Yes |
-| Dashboard, all complaints, staff & settings | No | No | Yes |
+## Limitations
 
----
+- No automated tests
+- The token is stored in `localStorage`
+- Title search and pagination run in the browser
+- No email or SMS notifications, and no photo attachments
+- Not yet deployed to a hosting service
 
-## API Endpoints
+## Team
 
-Base URL: `http://localhost:5000/api`. Protected routes require header `Authorization: Bearer <token>`.
+**Group 3**, Web Engineering, BSCS Bridging (Evening), Department of Computer Science, NUML Islamabad
 
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| `GET` | `/health` | Public | API health check & `v_complaint_stats` view |
-| `POST` | `/auth/register` | Public (rate-limited) | Register a resident account |
-| `POST` | `/auth/login` | Public (rate-limited) | Log in and receive a JWT |
-| `GET` | `/auth/me` | Authenticated | Current user profile |
-| `GET` | `/meta` | Authenticated | Active categories, active locations, and (admin only) active staff |
-| `POST` | `/complaints` | Resident | Create a complaint (`title` ≤ 150 chars, active category & location required) |
-| `GET` | `/complaints` | Authenticated | Role-scoped list; filters: `status`, `priority`, `category_id`, `overdue` |
-| `GET` | `/complaints/:id` | Owner / Assigned / Admin | Complaint details with comments and status history |
-| `PATCH` | `/complaints/:id/assign` | Admin | Assign or reassign an unresolved complaint to active staff |
-| `PATCH` | `/complaints/:id/status` | Assigned staff / Admin | State transitions; resolving requires a 10+ character `note` |
-| `POST` | `/complaints/:id/comments` | Anyone who can view | Add a comment |
-| `GET` | `/dashboard` | Authenticated | Role-scoped KPIs, category bar data, priority donut data |
-| `GET` | `/users?role=staff` | Admin | List staff with open and resolved assignment counts |
-| `POST` | `/users/staff` | Admin | Create a staff account (`role` fixed to `'staff'`) |
-| `PATCH` | `/users/:id/deactivate` | Admin | Soft-delete staff and return open complaints to `pending` |
-| `PATCH` | `/users/:id/reactivate` | Admin | Restore a deactivated staff account |
-| `GET` | `/locations` | Admin | List all locations with `is_active` and `complaint_count` |
-| `POST` | `/locations` | Admin | Add location (case-insensitive duplicate check → `409`) |
-| `PATCH` | `/locations/:id` | Admin | Rename location (case-insensitive duplicate check → `409`) |
-| `PATCH` | `/locations/:id/deactivate` | Admin | Soft-delete a location |
-| `PATCH` | `/locations/:id/reactivate` | Admin | Restore a location |
-| `GET` | `/categories` | Admin | List all categories with `is_active` and `complaint_count` |
-| `POST` | `/categories` | Admin | Add category (case-insensitive duplicate check → `409`) |
-| `PATCH` | `/categories/:id` | Admin | Rename category (case-insensitive duplicate check → `409`) |
-| `PATCH` | `/categories/:id/deactivate` | Admin | Soft-delete a category |
-| `PATCH` | `/categories/:id/reactivate` | Admin | Restore a category |
-
----
-
-## Available Scripts
-
-**`server/`**
-
-- `npm run dev` — Start the API with `--watch` auto-restart
-- `npm start` — Start the API in production mode
-- `npm run db:migrate` — Drop and recreate all tables (**erases data**)
-- `npm run db:seed` — Insert demo users, categories, locations, and complaints
-- `npm run db:reset` — Run `db:migrate` followed by `db:seed`
-
-**`client/`**
-
-- `npm run dev` — Start Vite dev server on `http://localhost:5173`
-- `npm run build` — Build production bundle in `dist/`
-- `npm run preview` — Preview the production build locally
+- Talha Zaheer Malik (Group Head)
+- Husnain Ahmad
+- Awais Ahmad
+- Jasim Younis
