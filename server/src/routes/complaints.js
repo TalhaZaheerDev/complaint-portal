@@ -12,6 +12,8 @@ router.param('id', (req, res, next, id) =>
 
 const PRIORITIES = Object.keys(SLA_HOURS);
 const STATUSES = ['pending', 'assigned', 'in_progress', 'resolved'];
+const MAX_TITLE_LENGTH = 150;
+const MIN_RESOLUTION_NOTE_LENGTH = 10;
 
 // The workflow: which status can move to which
 const TRANSITIONS = {
@@ -49,11 +51,24 @@ async function findVisible(user, id) {
 router.post('/', authorize('resident'), async (req, res, next) => {
   try {
     const { title, description, location_id, category_id, priority = 'medium' } = req.body;
-    if (!title?.trim() || !description?.trim() || !location_id || !category_id) {
+    const cleanTitle = title?.trim() || '';
+    const cleanDescription = description?.trim() || '';
+    if (!cleanTitle || !cleanDescription || !location_id || !category_id) {
       return res.status(400).json({ message: 'title, description, location_id and category_id are required' });
+    }
+    if (cleanTitle.length > MAX_TITLE_LENGTH) {
+      return res.status(400).json({ message: `Title must be ${MAX_TITLE_LENGTH} characters or fewer` });
     }
     if (!PRIORITIES.includes(priority)) {
       return res.status(400).json({ message: 'Invalid priority' });
+    }
+
+    const [catCheck, locCheck] = await Promise.all([
+      query('SELECT id FROM categories WHERE id = $1 AND is_active = TRUE', [category_id]),
+      query('SELECT id FROM locations WHERE id = $1 AND is_active = TRUE', [location_id]),
+    ]);
+    if (!catCheck.rows[0] || !locCheck.rows[0]) {
+      return res.status(400).json({ message: 'Category or location is no longer available' });
     }
 
     const id = await withTransaction(async (db) => {
@@ -61,7 +76,7 @@ router.post('/', authorize('resident'), async (req, res, next) => {
         `INSERT INTO complaints
            (title, description, resident_id, location_id, category_id, priority, due_at)
          VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING id`,
-        [title.trim(), description.trim(), req.user.id, location_id, category_id,
+        [cleanTitle, cleanDescription, req.user.id, location_id, category_id,
          priority, dueDateFor(priority)]
       );
       await db.query(
@@ -164,9 +179,12 @@ router.patch('/:id/assign', authorize('admin'), async (req, res, next) => {
 router.patch('/:id/status', authorize('staff', 'admin'), async (req, res, next) => {
   try {
     const { status, note } = req.body;
+    const cleanNote = note?.trim() || '';
     if (!STATUSES.includes(status)) return res.status(400).json({ message: 'Invalid status' });
-    if (status === 'resolved' && !note?.trim()) {
-      return res.status(400).json({ message: 'A resolution note is required' });
+    if (status === 'resolved' && cleanNote.length < MIN_RESOLUTION_NOTE_LENGTH) {
+      return res.status(400).json({
+        message: `Resolution note must be at least ${MIN_RESOLUTION_NOTE_LENGTH} characters`,
+      });
     }
 
     const result = await withTransaction(async (db) => {

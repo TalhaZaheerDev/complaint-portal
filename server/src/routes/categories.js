@@ -35,6 +35,14 @@ router.post('/', async (req, res, next) => {
       return res.status(400).json({ message: 'Category name is required' });
     }
 
+    const dup = await query(
+      'SELECT id FROM categories WHERE lower(name) = lower($1)',
+      [name]
+    );
+    if (dup.rows[0]) {
+      return res.status(409).json({ message: 'Category already exists' });
+    }
+
     const { rows } = await query(
       `INSERT INTO categories (name)
        VALUES ($1)
@@ -55,6 +63,14 @@ router.patch('/:id', async (req, res, next) => {
     const name = req.body.name?.trim();
     if (!name) {
       return res.status(400).json({ message: 'Category name is required' });
+    }
+
+    const dup = await query(
+      'SELECT id FROM categories WHERE lower(name) = lower($1) AND id <> $2',
+      [name, req.params.id]
+    );
+    if (dup.rows[0]) {
+      return res.status(409).json({ message: 'Category already exists' });
     }
 
     const { rows } = await query(

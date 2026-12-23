@@ -37,13 +37,6 @@ export const PRIORITY_OPTIONS = [
   { value: 'urgent', label: 'Urgent' },
 ];
 
-export const PRIORITY_SLA_LABELS = {
-  urgent: '24h',
-  high: '48h',
-  medium: '5 days',
-  low: '10 days',
-};
-
 export const PRIORITY_LABELS = {
   low: 'Low',
   medium: 'Medium',

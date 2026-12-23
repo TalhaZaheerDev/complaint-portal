@@ -1,8 +1,8 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
-import 'dotenv/config';
 import { query } from './config/db.js';
 import authRoutes from './routes/auth.js';
 import metaRoutes from './routes/meta.js';
@@ -11,6 +11,15 @@ import dashboardRoutes from './routes/dashboard.js';
 import userRoutes from './routes/users.js';
 import locationRoutes from './routes/locations.js';
 import categoryRoutes from './routes/categories.js';
+
+const requiredEnv = ['DATABASE_URL', 'JWT_SECRET'];
+const missingEnv = requiredEnv.filter((key) => !process.env[key]?.trim());
+if (missingEnv.length > 0) {
+  console.error(
+    `Missing required environment variable(s): ${missingEnv.join(', ')}. Check server/.env and restart.`
+  );
+  process.exit(1);
+}
 
 const app = express();
 

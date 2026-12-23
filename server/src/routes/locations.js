@@ -37,6 +37,14 @@ router.post('/', async (req, res, next) => {
       return res.status(400).json({ message: 'Building and area are required' });
     }
 
+    const dup = await query(
+      'SELECT id FROM locations WHERE lower(building) = lower($1) AND lower(area) = lower($2)',
+      [building, area]
+    );
+    if (dup.rows[0]) {
+      return res.status(409).json({ message: 'Location already exists' });
+    }
+
     const { rows } = await query(
       `INSERT INTO locations (building, area)
        VALUES ($1, $2)
@@ -58,6 +66,15 @@ router.patch('/:id', async (req, res, next) => {
     const area = req.body.area?.trim();
     if (!building || !area) {
       return res.status(400).json({ message: 'Building and area are required' });
+    }
+
+    const dup = await query(
+      `SELECT id FROM locations
+       WHERE lower(building) = lower($1) AND lower(area) = lower($2) AND id <> $3`,
+      [building, area, req.params.id]
+    );
+    if (dup.rows[0]) {
+      return res.status(409).json({ message: 'Location already exists' });
     }
 
     const { rows } = await query(
